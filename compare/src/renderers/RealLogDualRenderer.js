@@ -7,7 +7,7 @@ import { createTrafficPool } from '../models/trafficModels.js';
 
 /**
  * 원본 gv80-bev-replay/index.html의 360° 센서 융합 로직을 100% 그대로 사용.
- * 좌표계 통일 (Three.js 오른손 좌표계, 카메라가 -Z에서 +Z 전방을 바라볼 때):
+ * 좌표계 (Three.js 오른손 좌표계, 카메라가 -Z에서 +Z 전방을 바라볼 때):
  *   +Z = 전방(Forward)
  *   +X = 좌측(Left)   <- 레이더 yRel은 좌측이 +, modelV2 y는 우측이 +이므로 modelV2는 부호 반전(-y)!
  *   +Y = 위쪽(Up)
@@ -15,7 +15,7 @@ import { createTrafficPool } from '../models/trafficModels.js';
 export function fuseRealFrameObjects(f) {
   const raw = [];
   for (const o of f.fr || []) {
-    const z = o[1], x = o[2], vx = o[3]; // +x = LEFT
+    const z = o[1], x = o[2], vx = o[3];
     if (z < 0.5 || z > 110 || Math.abs(x) > 20) continue;
     raw.push({ z, x, vx, len: 4.5, wid: 1.9, src: 'fr', id: o[0] });
   }
@@ -77,8 +77,46 @@ function createDarkAsphaltTexture() {
 }
 
 /**
- * 두 폴리라인(좌/우 엣지) 사이를 채우는 동적 리본 메쉬 빌더
+ * 흐르는 쉐브론(>>>) 화살표 텍스처 — NOA/네비 가야 할 방향 유도선용
  */
+function createChevronRibbonTexture(hexColor = '#34d399') {
+  const c = document.createElement('canvas');
+  c.width = 128;
+  c.height = 256;
+  const ctx = c.getContext('2d');
+  ctx.clearRect(0, 0, 128, 256);
+
+  // 부드러운 리본 바탕
+  const bg = ctx.createLinearGradient(0, 0, 128, 0);
+  bg.addColorStop(0, 'rgba(16, 185, 129, 0.0)');
+  bg.addColorStop(0.18, 'rgba(16, 185, 129, 0.30)');
+  bg.addColorStop(0.5, 'rgba(52, 211, 153, 0.45)');
+  bg.addColorStop(0.82, 'rgba(16, 185, 129, 0.30)');
+  bg.addColorStop(1, 'rgba(16, 185, 129, 0.0)');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, 128, 256);
+
+  // 전방(+V) 향하는 선명한 쉐브론 화살표 2개
+  ctx.strokeStyle = hexColor;
+  ctx.lineWidth = 10;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  [76, 204].forEach((cy) => {
+    ctx.beginPath();
+    ctx.moveTo(28, cy + 28);
+    ctx.lineTo(64, cy - 16);
+    ctx.lineTo(100, cy + 28);
+    ctx.stroke();
+  });
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = THREE.ClampToEdgeWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(1, 9);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
 function buildStripGeometry(maxPts) {
   const geo = new THREE.BufferGeometry();
   const pos = new Float32Array(maxPts * 2 * 3);
@@ -115,16 +153,50 @@ function updateStripFromTwoCurves(geo, leftPts, rightPts, y = 0.0) {
   geo.computeVertexNormals();
 }
 
-function updateRibbonFromCenterCurve(geo, pts, halfWidth, y = 0.03) {
-  const left = pts.map((p) => [p[0] + halfWidth, p[1]]);
-  const right = pts.map((p) => [p[0] - halfWidth, p[1]]);
+/**
+ * 곡선 진행 방향의 수직 법선(normal)을 따라 일정 폭의 리본을 생성 — 90° 꺾이는 교차로/분기 램프에서도 폭이 찌그러지지 않음!
+ */
+function updateRibbonAlongCurve(geo, pts, halfWidth, y = 0.03) {
+  const n = pts.length;
+  if (n < 2) {
+    geo.setDrawRange(0, 0);
+    return;
+  }
+  const left = [];
+  const right = [];
+  for (let i = 0; i < n; i++) {
+    const prev = pts[Math.max(0, i - 1)];
+    const next = pts[Math.min(n - 1, i + 1)];
+    const dx = next[0] - prev[0];
+    const dz = next[1] - prev[1];
+    const len = Math.hypot(dx, dz) || 1;
+    // +Z 진행 시 좌측 법선 (+X 방향): (dz/len, -dx/len)
+    const nx = (dz / len) * halfWidth;
+    const nz = (-dx / len) * halfWidth;
+    left.push([pts[i][0] + nx, pts[i][1] + nz]);
+    right.push([pts[i][0] - nx, pts[i][1] - nz]);
+  }
   updateStripFromTwoCurves(geo, left, right, y);
 }
 
 /**
- * 실차 로그 전용 3D 듀얼 렌더러
- * - mode === 'performance': OpenGL ES 3.0 스타일 (초경량, 고대비 다크 로드, 선명한 차선/레이더 색상 구분 & 거리/속도 태그)
- * - mode === 'realistic'  : Google Filament PBR 스타일 (다크 톤매핑 PBR 아스팔트, IBL 금속 광택, 실시간 그림자, 3D 차량 메쉬)
+ * modelV2 polyline에서 특정 전방 거리 z의 X좌표를 선형 보간
+ */
+function sampleCurveX(pts, z) {
+  if (!pts || pts.length === 0) return 0;
+  if (z <= pts[0][1]) return pts[0][0];
+  for (let i = 0; i < pts.length - 1; i++) {
+    const z0 = pts[i][1], z1 = pts[i + 1][1];
+    if (z >= z0 && z <= z1) {
+      const f = (z - z0) / Math.max(1e-4, z1 - z0);
+      return pts[i][0] + (pts[i + 1][0] - pts[i][0]) * f;
+    }
+  }
+  return pts[pts.length - 1][0];
+}
+
+/**
+ * 실차 로그 + 네비 경로 기반 3D 가상도로 & NOA 동적 유도 듀얼 렌더러
  */
 export class RealLogDualRenderer {
   constructor(container, { mode = 'performance' } = {}) {
@@ -132,6 +204,8 @@ export class RealLogDualRenderer {
     this.mode = mode;
     this.isPbr = mode === 'realistic';
     this.cameraMode = 'fsd';
+    // navScenario: 'lane_change_exit' | 'already_in_exit' | 'left_turn_signal'
+    this.navScenario = 'lane_change_exit';
 
     const width = container.clientWidth || window.innerWidth;
     const height = container.clientHeight || window.innerHeight;
@@ -151,7 +225,6 @@ export class RealLogDualRenderer {
     }
     container.appendChild(this.renderer.domElement);
 
-    // 2D 인식 태그 오버레이 (거리/상대속도)
     this.overlayCanvas = document.createElement('canvas');
     this.overlayCanvas.className = 'perception-overlay-canvas';
     this.overlayCtx = this.overlayCanvas.getContext('2d');
@@ -161,22 +234,23 @@ export class RealLogDualRenderer {
     this.scene = new THREE.Scene();
     const bgHex = this.isPbr ? 0x060a12 : 0x060911;
     this.scene.background = new THREE.Color(bgHex);
-    this.scene.fog = new THREE.FogExp2(bgHex, this.isPbr ? 0.0085 : 0.0075);
+    this.scene.fog = new THREE.FogExp2(bgHex, this.isPbr ? 0.0075 : 0.0068);
 
-    this.camera = new THREE.PerspectiveCamera(50, width / height, 0.3, 220);
-    this.camera.position.set(0, 7.6, -11.5);
-    this.cameraTarget = new THREE.Vector3(0, 0.4, 16);
+    this.camera = new THREE.PerspectiveCamera(50, width / height, 0.3, 240);
+    this.camera.position.set(0, 8.8, -12.6);
+    this.cameraTarget = new THREE.Vector3(0, 0.5, 20);
 
     this.controls = new OrbitControls(this.camera, this.renderer.domElement);
     this.controls.enableDamping = true;
     this.controls.dampingFactor = 0.08;
     this.controls.maxPolarAngle = Math.PI * 0.48;
     this.controls.minDistance = 5;
-    this.controls.maxDistance = 60;
+    this.controls.maxDistance = 68;
     this.controls.enabled = false;
 
     this._setupLights();
     this._setupDynamicRoad();
+    this._setupNavVirtualRoad();
     this._setupEgoCar();
     this._setupTraffic();
 
@@ -197,26 +271,22 @@ export class RealLogDualRenderer {
 
   _setupLights() {
     if (this.isPbr) {
-      // Google Filament PBR 스타일: 과다노출 없이 깊이감 있는 IBL + 방향성 그림자 조명
       const pmrem = new THREE.PMREMGenerator(this.renderer);
       this._envRT = pmrem.fromScene(new RoomEnvironment(), 0.04);
       this.scene.environment = this._envRT.texture;
       this.scene.environmentIntensity = 0.42;
       pmrem.dispose();
 
-      const hemi = new THREE.HemisphereLight(0x9ec5fe, 0x0f172a, 0.65);
-      this.scene.add(hemi);
+      this.scene.add(new THREE.HemisphereLight(0x9ec5fe, 0x0f172a, 0.65));
 
       const sun = new THREE.DirectionalLight(0xeef6ff, 1.35);
       sun.position.set(14, 24, -6);
       sun.castShadow = true;
       sun.shadow.mapSize.set(1024, 1024);
-      sun.shadow.camera.left = -26;
-      sun.shadow.camera.right = 26;
-      sun.shadow.camera.top = 55;
+      sun.shadow.camera.left = -28;
+      sun.shadow.camera.right = 28;
+      sun.shadow.camera.top = 60;
       sun.shadow.camera.bottom = -20;
-      sun.shadow.camera.near = 2;
-      sun.shadow.camera.far = 90;
       sun.shadow.bias = -0.0005;
       this.scene.add(sun);
 
@@ -224,9 +294,7 @@ export class RealLogDualRenderer {
       rim.position.set(-16, 10, 22);
       this.scene.add(rim);
     } else {
-      // OpenGL ES 3.0 스타일: 그림자·환경맵 없이 초경량 라이팅
-      const hemi = new THREE.HemisphereLight(0xcbd5e1, 0x0f172a, 1.0);
-      this.scene.add(hemi);
+      this.scene.add(new THREE.HemisphereLight(0xcbd5e1, 0x0f172a, 1.0));
       const dir = new THREE.DirectionalLight(0xffffff, 0.9);
       dir.position.set(8, 20, -10);
       this.scene.add(dir);
@@ -234,22 +302,18 @@ export class RealLogDualRenderer {
   }
 
   _setupDynamicRoad() {
-    // 무한 다크 지면 베이스
-    const groundGeo = new THREE.PlaneGeometry(260, 260);
+    const groundGeo = new THREE.PlaneGeometry(300, 300);
     groundGeo.rotateX(-Math.PI / 2);
-    const groundMat = new THREE.MeshBasicMaterial({ color: 0x060911 });
-    const ground = new THREE.Mesh(groundGeo, groundMat);
-    ground.position.y = -0.04;
+    const ground = new THREE.Mesh(groundGeo, new THREE.MeshBasicMaterial({ color: 0x060911 }));
+    ground.position.y = -0.05;
     this.scene.add(ground);
 
-    // 거리 그리드 (OpenGL ES 스타일에서 선명하게, PBR에서 은은하게)
-    const gridHelper = new THREE.GridHelper(160, 32, 0x1e293b, 0x0f172a);
-    gridHelper.position.set(0, -0.02, 45);
+    const gridHelper = new THREE.GridHelper(180, 36, 0x1e293b, 0x0f172a);
+    gridHelper.position.set(0, -0.03, 50);
     gridHelper.material.transparent = true;
-    gridHelper.material.opacity = this.isPbr ? 0.22 : 0.45;
+    gridHelper.material.opacity = this.isPbr ? 0.22 : 0.42;
     this.scene.add(gridHelper);
 
-    // modelV2 실제 roadEdges 사이 아스팔트 도로 메쉬 (동적 갱신)
     this.roadGeo = buildStripGeometry(24);
     if (this.isPbr) {
       this.asphaltTex = createDarkAsphaltTexture();
@@ -263,14 +327,13 @@ export class RealLogDualRenderer {
       this.roadMat = new THREE.MeshBasicMaterial({
         color: 0x111827,
         transparent: true,
-        opacity: 0.88,
+        opacity: 0.90,
       });
     }
     this.roadMesh = new THREE.Mesh(this.roadGeo, this.roadMat);
     this.roadMesh.receiveShadow = this.isPbr;
     this.scene.add(this.roadMesh);
 
-    // modelV2 도로 경계선 (좌/우 보라색 프리스페이스 벽면 느낌)
     this.edgeMeshes = [0, 1].map(() => {
       const geo = buildStripGeometry(24);
       const mat = new THREE.MeshBasicMaterial({
@@ -284,7 +347,6 @@ export class RealLogDualRenderer {
       return m;
     });
 
-    // modelV2 실제 4개 차선 (laneLines[0..3])
     this.laneMeshes = [0, 1, 2, 3].map((idx) => {
       const geo = buildStripGeometry(24);
       const isCenter = idx === 1 || idx === 2;
@@ -299,48 +361,141 @@ export class RealLogDualRenderer {
       return m;
     });
 
-    // modelV2 실제 openpilot 주행 경로 리본
+    // openpilot 기본 modelV2 현재 차로 경로 (연한 시안 베이스)
     this.pathGeo = buildStripGeometry(24);
     this.pathMat = new THREE.MeshBasicMaterial({
-      color: 0x22d3ee,
+      color: 0x0ea5e9,
       transparent: true,
-      opacity: this.isPbr ? 0.30 : 0.36,
+      opacity: 0.16,
       side: THREE.DoubleSide,
       depthWrite: false,
     });
     this.pathMesh = new THREE.Mesh(this.pathGeo, this.pathMat);
     this.scene.add(this.pathMesh);
 
-    this.pathCenterGeo = buildStripGeometry(24);
-    this.pathCenterMat = new THREE.MeshBasicMaterial({
-      color: 0x67e8f9,
-      transparent: true,
-      opacity: 0.85,
-      side: THREE.DoubleSide,
-      depthWrite: false,
-    });
-    this.pathCenterMesh = new THREE.Mesh(this.pathCenterGeo, this.pathCenterMat);
-    this.scene.add(this.pathCenterMesh);
-
-    // 좌/우 BSD 사각지대 경고 존 (지면 투영)
+    // BSD 경고 존
     const bsdGeo = new THREE.PlaneGeometry(3.2, 11.0);
     bsdGeo.rotateX(-Math.PI / 2);
     this.bsdLeftMat = new THREE.MeshBasicMaterial({
-      color: 0xef4444,
-      transparent: true,
-      opacity: 0,
-      side: THREE.DoubleSide,
-      depthWrite: false,
+      color: 0xef4444, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false,
     });
     this.bsdRightMat = this.bsdLeftMat.clone();
-
     this.bsdLeftMesh = new THREE.Mesh(bsdGeo, this.bsdLeftMat);
     this.bsdLeftMesh.position.set(2.9, 0.04, -3.0);
     this.scene.add(this.bsdLeftMesh);
-
     this.bsdRightMesh = new THREE.Mesh(bsdGeo, this.bsdRightMat);
     this.bsdRightMesh.position.set(-2.9, 0.04, -3.0);
     this.scene.add(this.bsdRightMesh);
+  }
+
+  /**
+   * 네비 경로 기반 3D 가상도로 (갈라지는 우측 분기 램프 / 교차로 좌회전 도로 + 3D 신호등)
+   * 및 NOA/네비 동적 유도선(흐르는 화살표 3D 리본 + 권장 차로 바닥 하이라이트)
+   */
+  _setupNavVirtualRoad() {
+    // 1. 네비 분기/회전 3D 가상도로 아스팔트 메쉬 (본선에서 갈라져 나가는 도로)
+    this.branchRoadGeo = buildStripGeometry(28);
+    this.branchRoadMat = this.isPbr
+      ? new THREE.MeshStandardMaterial({
+          map: this.asphaltTex,
+          color: 0xdfe8f6,
+          roughness: 0.80,
+          metalness: 0.10,
+        })
+      : new THREE.MeshBasicMaterial({
+          color: 0x162033,
+          transparent: true,
+          opacity: 0.94,
+        });
+    this.branchRoadMesh = new THREE.Mesh(this.branchRoadGeo, this.branchRoadMat);
+    this.branchRoadMesh.receiveShadow = this.isPbr;
+    this.branchRoadMesh.position.y = 0.005;
+    this.scene.add(this.branchRoadMesh);
+
+    // 분기 도로 좌/우 외곽선 (보라/에메랄드 하이라이트)
+    this.branchEdgeL = new THREE.Mesh(
+      buildStripGeometry(28),
+      new THREE.MeshBasicMaterial({ color: 0x34d399, transparent: true, opacity: 0.85, side: THREE.DoubleSide })
+    );
+    this.branchEdgeR = new THREE.Mesh(
+      buildStripGeometry(28),
+      new THREE.MeshBasicMaterial({ color: 0x34d399, transparent: true, opacity: 0.85, side: THREE.DoubleSide })
+    );
+    this.scene.add(this.branchEdgeL, this.branchEdgeR);
+
+    // 2. 교차로 횡단 도로 + 횡단보도 + 3D 신호등 갠트리 (좌회전 시나리오용)
+    this.crossGroup = new THREE.Group();
+    const crossAsphalt = new THREE.Mesh(
+      new THREE.PlaneGeometry(76, 13.5),
+      this.isPbr
+        ? new THREE.MeshStandardMaterial({ color: 0x151c28, roughness: 0.85, metalness: 0.05 })
+        : new THREE.MeshBasicMaterial({ color: 0x121a29 })
+    );
+    crossAsphalt.rotation.x = -Math.PI / 2;
+    crossAsphalt.position.y = 0.004;
+    this.crossGroup.add(crossAsphalt);
+
+    // 정지선 + 횡단보도 줄무늬
+    const stripeMat = new THREE.MeshBasicMaterial({ color: 0xe2e8f0, transparent: true, opacity: 0.78 });
+    const stopLine = new THREE.Mesh(new THREE.PlaneGeometry(11.5, 0.35), stripeMat);
+    stopLine.rotation.x = -Math.PI / 2;
+    stopLine.position.set(0, 0.025, -8.2);
+    this.crossGroup.add(stopLine);
+
+    for (let sx = -4.8; sx <= 4.8; sx += 1.2) {
+      const s = new THREE.Mesh(new THREE.PlaneGeometry(0.55, 2.8), stripeMat);
+      s.rotation.x = -Math.PI / 2;
+      s.position.set(sx, 0.024, -6.2);
+      this.crossGroup.add(s);
+    }
+
+    // 3D 신호등 갠트리 (초록 + 좌회전 화살표 점등)
+    const poleMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.6, roughness: 0.4 });
+    const postL = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, 6.0, 8), poleMat);
+    postL.position.set(7.2, 3.0, 6.2);
+    const postR = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, 6.0, 8), poleMat);
+    postR.position.set(-7.2, 3.0, 6.2);
+    const beam = new THREE.Mesh(new THREE.BoxGeometry(15.2, 0.22, 0.22), poleMat);
+    beam.position.set(0, 5.9, 6.2);
+    const box = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.78, 0.35), new THREE.MeshBasicMaterial({ color: 0x0f172a }));
+    box.position.set(0, 5.4, 6.1);
+    this.crossGroup.add(postL, postR, beam, box);
+
+    const bulbGeo = new THREE.CircleGeometry(0.22, 16);
+    const colors = [0x331111, 0x332200, 0x10b981, 0x34d399]; // 빨/노/좌회전(녹)/직진(녹)
+    colors.forEach((col, i) => {
+      const b = new THREE.Mesh(bulbGeo, new THREE.MeshBasicMaterial({ color: col, side: THREE.DoubleSide }));
+      b.position.set(0.84 - i * 0.56, 5.4, 5.91);
+      this.crossGroup.add(b);
+    });
+    this.crossGroup.visible = false;
+    this.scene.add(this.crossGroup);
+
+    // 3. 권장 차로 바닥 하이라이트 (가야 할 차로)
+    this.targetLaneGeo = buildStripGeometry(28);
+    this.targetLaneMat = new THREE.MeshBasicMaterial({
+      color: 0x10b981,
+      transparent: true,
+      opacity: 0.16,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+    });
+    this.targetLaneMesh = new THREE.Mesh(this.targetLaneGeo, this.targetLaneMat);
+    this.scene.add(this.targetLaneMesh);
+
+    // 4. NOA / 네비 동적 주행 유도선 (흐르는 쉐브론 화살표 리본!)
+    this.navPathGeo = buildStripGeometry(36);
+    this.chevronTex = createChevronRibbonTexture('#6ee7b7');
+    this.navPathMat = new THREE.MeshBasicMaterial({
+      map: this.chevronTex,
+      transparent: true,
+      opacity: 0.95,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+    });
+    this.navPathMesh = new THREE.Mesh(this.navPathGeo, this.navPathMat);
+    this.navPathMesh.renderOrder = 3;
+    this.scene.add(this.navPathMesh);
   }
 
   _setupEgoCar() {
@@ -351,15 +506,14 @@ export class RealLogDualRenderer {
     });
     this.scene.add(this.gv80.root);
 
-    // PBR 모드: 은은한 헤드라이트 바닥 빛 원뿔
     if (this.isPbr) {
       const c = document.createElement('canvas');
       c.width = 128;
       c.height = 256;
       const ctx = c.getContext('2d');
       const g = ctx.createLinearGradient(0, 256, 0, 0);
-      g.addColorStop(0, 'rgba(219, 234, 254, 0.30)');
-      g.addColorStop(0.5, 'rgba(186, 230, 253, 0.10)');
+      g.addColorStop(0, 'rgba(219, 234, 254, 0.28)');
+      g.addColorStop(0.5, 'rgba(186, 230, 253, 0.08)');
       g.addColorStop(1, 'rgba(186, 230, 253, 0)');
       ctx.fillStyle = g;
       ctx.beginPath();
@@ -369,13 +523,12 @@ export class RealLogDualRenderer {
       ctx.lineTo(2, 0);
       ctx.closePath();
       ctx.fill();
-      const beamTex = new THREE.CanvasTexture(c);
       const beamGeo = new THREE.PlaneGeometry(7.2, 16);
       beamGeo.rotateX(-Math.PI / 2);
       const beamMesh = new THREE.Mesh(
         beamGeo,
         new THREE.MeshBasicMaterial({
-          map: beamTex,
+          map: new THREE.CanvasTexture(c),
           transparent: true,
           depthWrite: false,
           blending: THREE.AdditiveBlending,
@@ -387,11 +540,8 @@ export class RealLogDualRenderer {
   }
 
   _setupTraffic() {
-    // Performance: 깔끔한 OpenGL ES 3.0 색상 분별 3D 박스+실루엣 풀
-    // Realistic  : 실제 PBR 3D 차량 모델 풀 (createTrafficPool) + 하단 상태 링
     this.trafficGroup = new THREE.Group();
     this.scene.add(this.trafficGroup);
-
     if (this.isPbr) {
       this.trafficPool = createTrafficPool('realistic');
       this.ringGroup = new THREE.Group();
@@ -411,20 +561,16 @@ export class RealLogDualRenderer {
       body.position.y = 0.75;
       grp.add(body);
 
-      const edges = new THREE.EdgesGeometry(bodyGeo);
-      const lineMat = new THREE.LineBasicMaterial({ color: 0x94a3b8 });
-      const wire = new THREE.LineSegments(edges, lineMat);
+      const wire = new THREE.LineSegments(new THREE.EdgesGeometry(bodyGeo), new THREE.LineBasicMaterial({ color: 0x94a3b8 }));
       wire.position.y = 0.75;
       grp.add(wire);
 
-      const roofGeo = new THREE.BoxGeometry(1.52, 0.52, 2.2);
-      const roofMat = new THREE.MeshLambertMaterial({ color: 0x1e293b });
-      const roof = new THREE.Mesh(roofGeo, roofMat);
+      const roof = new THREE.Mesh(new THREE.BoxGeometry(1.52, 0.52, 2.2), new THREE.MeshLambertMaterial({ color: 0x1e293b }));
       roof.position.set(0, 1.56, -0.15);
       grp.add(roof);
 
       this.trafficGroup.add(grp);
-      this._boxPool[index] = { grp, bodyMat, lineMat };
+      this._boxPool[index] = { grp, bodyMat, lineMat: wire.material };
     }
     return this._boxPool[index];
   }
@@ -434,11 +580,7 @@ export class RealLogDualRenderer {
       const geo = new THREE.RingGeometry(1.25, 1.52, 28);
       geo.rotateX(-Math.PI / 2);
       const mat = new THREE.MeshBasicMaterial({
-        color: 0x34d399,
-        transparent: true,
-        opacity: 0.75,
-        side: THREE.DoubleSide,
-        depthWrite: false,
+        color: 0x34d399, transparent: true, opacity: 0.78, side: THREE.DoubleSide, depthWrite: false,
       });
       const mesh = new THREE.Mesh(geo, mat);
       mesh.position.y = 0.04;
@@ -453,6 +595,10 @@ export class RealLogDualRenderer {
     this.controls.enabled = mode === 'orbit';
   }
 
+  setNavScenario(sc) {
+    this.navScenario = sc;
+  }
+
   resize(width, height) {
     if (!width || !height) return;
     this.camera.aspect = width / height;
@@ -461,47 +607,184 @@ export class RealLogDualRenderer {
     this._resizeOverlay(width, height);
   }
 
-  renderFrame(f, dt, timeSec) {
+  /**
+   * 네비 경로(분기점 / 교차로 좌회전)에 맞춰 3D 가상도로 & NOA 동적 유도선 생성
+   */
+  _updateNavVirtualRoadAndPath(basePathPts, dt, distTravelled) {
+    // 쉐브론 화살표 전방으로 흐르는 애니메이션
+    this.chevronTex.offset.y -= dt * 2.2;
+
+    // 분기점/교차로 전방 거리 (실차 주행 속도에 맞춰 65m -> 18m로 자연스럽게 다가오며 순환)
+    const cycleDist = 52 - ((distTravelled * 0.65) % 34); // 52m ~ 18m
+
+    if (this.navScenario === 'lane_change_exit' || this.navScenario === 'already_in_exit') {
+      this.crossGroup.visible = false;
+      this.branchRoadMesh.visible = true;
+      this.branchEdgeL.visible = true;
+      this.branchEdgeR.visible = true;
+
+      const splitZ = cycleDist; // 우측 분기점 시작 지점
+      const isAlreadyInLane = this.navScenario === 'already_in_exit';
+      // 이미 진출차로에 미리 들어가 있으면 분기 램프가 바로 내 차로 우측(-0.2m)에서 자연스럽게 열리고,
+      // 아직 2차선에 있으면 한 차로 오른쪽(-3.4m)에서 분기 램프가 열림!
+      const exitLaneOffset = isAlreadyInLane ? 0.0 : -3.45;
+
+      // 1) 갈라져 나가는 우측 분기점 3D 램프 도로 메쉬 생성
+      const rampPts = [];
+      for (let i = 0; i <= 20; i++) {
+        const u = i / 20;
+        const z = splitZ - 6 + u * 66;
+        const baseX = sampleCurveX(basePathPts, Math.min(90, Math.max(0, z)));
+        // splitZ 이후부터 오른쪽(-X)으로 부드럽게 갈라져 나가는 분기 램프 곡선
+        const flare = z > splitZ ? -Math.pow((z - splitZ) / 38, 1.55) * 14.5 : 0;
+        rampPts.push([baseX + exitLaneOffset + flare, z]);
+      }
+      updateRibbonAlongCurve(this.branchRoadGeo, rampPts, 2.35, 0.008);
+      const leftEdge = rampPts.map((p) => [p[0] + 2.35, p[1]]);
+      const rightEdge = rampPts.map((p) => [p[0] - 2.35, p[1]]);
+      updateRibbonAlongCurve(this.branchEdgeL.geometry, leftEdge, 0.11, 0.032);
+      updateRibbonAlongCurve(this.branchEdgeR.geometry, rightEdge, 0.11, 0.032);
+
+      // 2) 권장 차로 바닥 하이라이트 (우측 진출 차로 미리 강조)
+      const recPts = [];
+      for (let i = 0; i <= 22; i++) {
+        const z = 2 + i * 3.8;
+        const baseX = sampleCurveX(basePathPts, Math.min(90, z));
+        const flare = z > splitZ ? -Math.pow((z - splitZ) / 38, 1.55) * 14.5 : 0;
+        recPts.push([baseX + exitLaneOffset + flare, z]);
+      }
+      updateRibbonAlongCurve(this.targetLaneGeo, recPts, 1.55, 0.025);
+      this.targetLaneMesh.visible = true;
+
+      // 3) NOA / 네비 가야 할 방향 동적 유도선 (현재 차로 -> 목표 차로 미리 이동 or 직결!)
+      const navPts = [];
+      for (let i = 0; i <= 32; i++) {
+        const z = 2.6 + i * 2.5;
+        const baseX = sampleCurveX(basePathPts, Math.min(90, z));
+        let latOffset = 0;
+        if (isAlreadyInLane) {
+          // 이미 진출 차로에 미리 들어와 있음 -> 불필요한 꺾임 없이 바로 분기 램프로 직결!
+          latOffset = z > splitZ ? -Math.pow((z - splitZ) / 38, 1.55) * 14.5 : 0;
+        } else {
+          // 아직 본선 차로 -> 6m~26m 구간에서 우측 목표 차로(-3.45m)로 미리 부드럽게 차선 변경 유도 후 분기 램프로 직결!
+          const lcFrac = Math.max(0, Math.min(1, (z - 6) / 20));
+          const smoothLc = lcFrac * lcFrac * (3 - 2 * lcFrac);
+          const flare = z > splitZ ? -Math.pow((z - splitZ) / 38, 1.55) * 14.5 : 0;
+          latOffset = exitLaneOffset * smoothLc + flare;
+        }
+        navPts.push([baseX + latOffset, z]);
+      }
+      updateRibbonAlongCurve(this.navPathGeo, navPts, 0.98, 0.048);
+
+      return {
+        tbtIcon: '↱',
+        tbtDistM: Math.max(15, Math.round(splitZ + 12)),
+        tbtTitle: '판교JC 우측 분기점 진출',
+        noaGuide: isAlreadyInLane
+          ? 'NOA 진출 차로 유지 · 분기점 직결 유도'
+          : 'NOA 우측 차선변경 예정 → 분기점 진출',
+        noaColor: isAlreadyInLane ? '#38bdf8' : '#34d399',
+        signalText: null,
+      };
+    } else {
+      // 시나리오 3: 교차로 좌회전 + 3D 신호등 + 좌측으로 꺾이는 가상도로 생성
+      const interZ = cycleDist + 4;
+      const interX = sampleCurveX(basePathPts, Math.min(90, interZ));
+      this.crossGroup.visible = true;
+      this.crossGroup.position.set(interX, 0, interZ);
+
+      // 좌회전 진출 3D 가상도로 (교차로 중심에서 좌측 +X 방향으로 꺾여 나감)
+      const turnRoadPts = [];
+      for (let i = 0; i <= 20; i++) {
+        const u = i / 20;
+        const angle = u * (Math.PI * 0.5); // 0 -> 90도 좌회전
+        const R = 14.0;
+        const x = interX + (1 - Math.cos(angle)) * R + (u > 0.7 ? (u - 0.7) * 28 : 0);
+        const z = interZ - 8 + Math.sin(angle) * R;
+        turnRoadPts.push([x, z]);
+      }
+      this.branchRoadMesh.visible = true;
+      this.branchEdgeL.visible = true;
+      this.branchEdgeR.visible = true;
+      updateRibbonAlongCurve(this.branchRoadGeo, turnRoadPts, 3.2, 0.009);
+      updateRibbonAlongCurve(this.branchEdgeL.geometry, turnRoadPts.map(p => [p[0], p[1] + 3.2]), 0.11, 0.032);
+      updateRibbonAlongCurve(this.branchEdgeR.geometry, turnRoadPts.map(p => [p[0], p[1] - 3.2]), 0.11, 0.032);
+
+      // 좌회전 유도 경로 리본 (현재 차로 -> 교차로 진입 -> 좌측 90도 회전!)
+      const navPts = [];
+      for (let i = 0; i <= 12; i++) {
+        const z = 2.6 + ((interZ - 8 - 2.6) * i) / 12;
+        const bx = sampleCurveX(basePathPts, Math.min(90, Math.max(0, z)));
+        navPts.push([bx, z]);
+      }
+      for (let i = 1; i <= 18; i++) {
+        const u = i / 18;
+        const angle = u * (Math.PI * 0.5);
+        const R = 14.0;
+        const x = interX + (1 - Math.cos(angle)) * R + (u > 0.8 ? (u - 0.8) * 24 : 0);
+        const z = interZ - 8 + Math.sin(angle) * R;
+        navPts.push([x, z]);
+      }
+      updateRibbonAlongCurve(this.navPathGeo, navPts, 0.96, 0.048);
+      this.targetLaneMesh.visible = false;
+
+      return {
+        tbtIcon: '↰',
+        tbtDistM: Math.max(15, Math.round(interZ)),
+        tbtTitle: '서현역 사거리 좌회전',
+        noaGuide: 'NOA 좌회전 경로 유도 · 좌회전 녹색불 14초',
+        noaColor: '#34d399',
+        signalText: '좌회전 녹색 · 14s',
+      };
+    }
+  }
+
+  renderFrame(f, dt, timeSec, distTravelled = 0) {
     const cs = f.cs || {};
     const speedMs = cs.v || 0;
     const steerRad = ((cs.steer || 0) * Math.PI) / 180;
 
-    // 1. 아스팔트 텍스처 스크롤 (PBR)
     if (this.isPbr && this.asphaltTex) {
       this._asphaltScroll += speedMs * dt * 0.14;
       this.asphaltTex.offset.y = -this._asphaltScroll;
     }
 
-    // 2. GV80 자차 업데이트 (항상 원점 (0,0,0) = 실차 센서 기준점!)
+    // 1. GV80 자차 (항상 (0,0,0))
+    const blinker =
+      this.navScenario === 'lane_change_exit'
+        ? 'right'
+        : this.navScenario === 'left_turn_signal'
+          ? 'left'
+          : cs.lblink
+            ? 'left'
+            : cs.rblink
+              ? 'right'
+              : 'off';
+
     this.gv80.root.position.set(0, 0, 0);
     this.gv80.root.rotation.y = 0;
     this.gv80.updateState({
       speedMs,
       steerRad,
       brake: cs.brake ? 1 : 0,
-      turnSignal: cs.lblink ? 'left' : cs.rblink ? 'right' : 'off',
+      turnSignal: blinker,
       rollRad: 0,
       pitchRad: 0,
       timeSec,
       dt,
     });
 
-    // 3. 실제 modelV2 도로 경계 (edges[0]=좌측, edges[1]=우측, Three.js X = -p[1]!)
+    // 2. 실제 modelV2 도로 경계 & 차선
     const rearZ = -22;
     if (f.m?.edges?.length >= 2) {
-      const eL = [[ -f.m.edges[0][0][1], rearZ ], ...f.m.edges[0].filter(p => p[0] <= 115).map(p => [-p[1], p[0]])];
-      const eR = [[ -f.m.edges[1][0][1], rearZ ], ...f.m.edges[1].filter(p => p[0] <= 115).map(p => [-p[1], p[0]])];
+      const eL = [[-f.m.edges[0][0][1], rearZ], ...f.m.edges[0].filter(p => p[0] <= 115).map(p => [-p[1], p[0]])];
+      const eR = [[-f.m.edges[1][0][1], rearZ], ...f.m.edges[1].filter(p => p[0] <= 115).map(p => [-p[1], p[0]])];
       updateStripFromTwoCurves(this.roadGeo, eL, eR, 0.0);
-      updateRibbonFromCenterCurve(this.edgeMeshes[0].geometry, eL, 0.14, 0.03);
-      updateRibbonFromCenterCurve(this.edgeMeshes[1].geometry, eR, 0.14, 0.03);
+      updateRibbonAlongCurve(this.edgeMeshes[0].geometry, eL, 0.13, 0.03);
+      updateRibbonAlongCurve(this.edgeMeshes[1].geometry, eR, 0.13, 0.03);
       this.roadMesh.visible = true;
-      this.edgeMeshes[0].visible = true;
-      this.edgeMeshes[1].visible = true;
-    } else {
-      this.roadMesh.visible = false;
     }
 
-    // 4. 실제 modelV2 차선 4개 (lanes[0..3], Three.js X = -p[1]!)
     const lanes = f.m?.lanes || [];
     for (let i = 0; i < 4; i++) {
       const lane = lanes[i];
@@ -510,28 +793,28 @@ export class RealLogDualRenderer {
         mesh.visible = false;
         continue;
       }
-      const pts = [[ -lane.pts[0][1], rearZ ], ...lane.pts.filter(p => p[0] <= 115).map(p => [-p[1], p[0]])];
+      const pts = [[-lane.pts[0][1], rearZ], ...lane.pts.filter(p => p[0] <= 115).map(p => [-p[1], p[0]])];
       const isCenter = i === 1 || i === 2;
-      updateRibbonFromCenterCurve(mesh.geometry, pts, isCenter ? 0.085 : 0.06, 0.02);
-      mesh.material.opacity = Math.min(0.9, lane.p) * (isCenter ? 0.92 : 0.55);
+      updateRibbonAlongCurve(mesh.geometry, pts, isCenter ? 0.08 : 0.055, 0.02);
+      mesh.material.opacity = Math.min(0.9, lane.p) * (isCenter ? 0.9 : 0.5);
       mesh.visible = true;
     }
 
-    // 5. 실제 modelV2 주행 경로 리본 (Three.js X = -p[1]!)
-    if (f.m?.path?.length > 2) {
-      const pts = f.m.path.filter(p => p[0] >= 0 && p[0] <= 95).map(p => [-p[1], p[0]]);
-      updateRibbonFromCenterCurve(this.pathGeo, pts, 0.92, 0.03);
-      updateRibbonFromCenterCurve(this.pathCenterGeo, pts, 0.10, 0.04);
+    const basePathPts = (f.m?.path || []).filter(p => p[0] >= 0 && p[0] <= 95).map(p => [-p[1], p[0]]);
+    if (basePathPts.length > 2) {
+      updateRibbonAlongCurve(this.pathGeo, basePathPts, 0.85, 0.028);
       this.pathMesh.visible = true;
-      this.pathCenterMesh.visible = true;
     }
 
-    // 6. BSD 경고 존
+    // 3. 네비 경로 기반 3D 분기/교차로 가상도로 + NOA 동적 유도선 갱신!
+    const navHud = this._updateNavVirtualRoadAndPath(basePathPts, dt, distTravelled);
+
+    // 4. BSD 경고 존
     const pulse = 0.55 + 0.45 * Math.sin(timeSec * 8);
     this.bsdLeftMat.opacity = cs.lb ? 0.34 * pulse : 0;
     this.bsdRightMat.opacity = cs.rb ? 0.34 * pulse : 0;
 
-    // 7. 360° 레이더 융합 객체 렌더링 (원본 fuseRealFrameObjects 그대로!)
+    // 5. 360° 레이더 융합 객체
     const fused = fuseRealFrameObjects(f);
     const tagged = [];
 
@@ -539,14 +822,12 @@ export class RealLogDualRenderer {
       const actors = [];
       let leadId = null;
       let ringIdx = 0;
-
       fused.forEach((o, i) => {
         const isLead = f.l1 && Math.abs(o.z - f.l1.d) < 3.5 && Math.abs(o.x - f.l1.y) < 1.5;
         const isDangerSide = (o.z > -14 && o.z < 7 && Math.abs(o.x) < 5.2 && ((o.x > 0 && cs.lb) || (o.x < 0 && cs.rb)));
         const isOncoming = o.vx < -11.0 && Math.abs(o.x) > 1.8;
         const id = `obj_${i}`;
         if (isLead) leadId = id;
-
         actors.push({
           id,
           kind: o.len > 4.9 ? 'suv' : 'sedan',
@@ -557,70 +838,49 @@ export class RealLogDualRenderer {
           isBraking: isLead && o.vx < -2.5,
           isBsdThreat: isDangerSide,
         });
-
         if (isLead || isDangerSide || isOncoming) {
           const r = this._getOrCreateRing(ringIdx++);
           r.mesh.visible = true;
           r.mesh.position.set(o.x, 0.04, o.z);
           r.mat.color.setHex(isLead ? 0x34d399 : isDangerSide ? 0xef4444 : 0xfbbf24);
         }
-
         tagged.push({ o, isLead, isDangerSide, isOncoming });
       });
-
-      for (let i = ringIdx; i < this._ringPool.length; i++) {
-        this._ringPool[i].mesh.visible = false;
-      }
+      for (let i = ringIdx; i < this._ringPool.length; i++) this._ringPool[i].mesh.visible = false;
       this.trafficPool.sync(this.trafficGroup, actors, leadId, timeSec, dt);
     } else {
       fused.forEach((o, i) => {
         const isLead = f.l1 && Math.abs(o.z - f.l1.d) < 3.5 && Math.abs(o.x - f.l1.y) < 1.5;
         const isDangerSide = (o.z > -14 && o.z < 7 && Math.abs(o.x) < 5.2 && ((o.x > 0 && cs.lb) || (o.x < 0 && cs.rb)));
         const isOncoming = o.vx < -11.0 && Math.abs(o.x) > 1.8;
-
         const box = this._getOrCreateBox(i);
         box.grp.visible = true;
         box.grp.position.set(o.x, 0, o.z);
         box.grp.rotation.y = isOncoming ? Math.PI : 0;
-
-        if (isLead) {
-          box.bodyMat.color.setHex(0x10b981);
-          box.lineMat.color.setHex(0xa7f3d0);
-        } else if (isDangerSide) {
-          box.bodyMat.color.setHex(0xef4444);
-          box.lineMat.color.setHex(0xfecaca);
-        } else if (isOncoming) {
-          box.bodyMat.color.setHex(0xd97706);
-          box.lineMat.color.setHex(0xfde68a);
-        } else {
-          box.bodyMat.color.setHex(0x475569);
-          box.lineMat.color.setHex(0x94a3b8);
-        }
-
+        if (isLead) { box.bodyMat.color.setHex(0x10b981); box.lineMat.color.setHex(0xa7f3d0); }
+        else if (isDangerSide) { box.bodyMat.color.setHex(0xef4444); box.lineMat.color.setHex(0xfecaca); }
+        else if (isOncoming) { box.bodyMat.color.setHex(0xd97706); box.lineMat.color.setHex(0xfde68a); }
+        else { box.bodyMat.color.setHex(0x475569); box.lineMat.color.setHex(0x94a3b8); }
         tagged.push({ o, isLead, isDangerSide, isOncoming });
       });
-
-      for (let i = fused.length; i < this._boxPool.length; i++) {
-        this._boxPool[i].grp.visible = false;
-      }
+      for (let i = fused.length; i < this._boxPool.length; i++) this._boxPool[i].grp.visible = false;
     }
 
-    // 8. 카메라 업데이트
+    // 6. 카메라
     if (this.cameraMode === 'orbit') {
-      this.controls.target.set(0, 0.8, 4);
+      this.controls.target.set(0, 0.8, 8);
       this.controls.update();
     } else {
       let pos, target;
       if (this.cameraMode === 'top') {
-        pos = [0, 38, 8];
-        target = [0, 0, 12];
+        pos = [0, 42, 14];
+        target = [0, 0, 18];
       } else if (this.cameraMode === 'hero') {
         pos = [4.5, 3.0, -6.5];
-        target = [0, 0.9, 4];
+        target = [0, 0.9, 6];
       } else {
-        // 기본 3D FSD 시점 (gv80-bev-replay와 동일한 황금 비율!)
-        pos = [0, 8.2, -12.2];
-        target = [0, 0.5, 18];
+        pos = [0, 9.2, -13.0];
+        target = [0, 0.5, 22];
       }
       this.camera.position.lerp(new THREE.Vector3(...pos), Math.min(1, dt * 6));
       this.cameraTarget.lerp(new THREE.Vector3(...target), Math.min(1, dt * 6));
@@ -635,6 +895,8 @@ export class RealLogDualRenderer {
       frontCount: (f.fr || []).length,
       c24Count: (f.c24 || []).length,
       c27Count: (f.c27 || []).length,
+      navHud,
+      blinker,
     };
   }
 
@@ -643,18 +905,15 @@ export class RealLogDualRenderer {
     const w = this._viewW;
     const h = this._viewH;
     ctx.clearRect(0, 0, w, h);
-
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
 
     for (const { o, isLead, isDangerSide, isOncoming } of tagged) {
       const show = isLead || isDangerSide || (o.z > -8 && o.z < 34 && Math.abs(o.x) < 9);
       if (!show) continue;
-
       this._projVec.set(o.x, 2.05, o.z);
       this._projVec.project(this.camera);
       if (this._projVec.z > 1 || this._projVec.z < -1) continue;
-
       const sx = (this._projVec.x * 0.5 + 0.5) * w;
       const sy = (-this._projVec.y * 0.5 + 0.5) * h;
       if (sx < 30 || sx > w - 30 || sy < 30 || sy > h - 30) continue;
@@ -662,23 +921,15 @@ export class RealLogDualRenderer {
       const text = isLead
         ? `LEAD ${o.z.toFixed(1)}m`
         : `${Math.round(o.z)}m · ${Math.round(o.vx * 3.6)}km/h`;
-
       ctx.font = '700 11px Consolas, system-ui, sans-serif';
       const tw = ctx.measureText(text).width + 12;
-      ctx.fillStyle = isLead
-        ? 'rgba(6, 78, 59, 0.90)'
-        : isDangerSide
-          ? 'rgba(127, 29, 29, 0.90)'
-          : isOncoming
-            ? 'rgba(120, 53, 15, 0.88)'
-            : 'rgba(15, 23, 42, 0.85)';
+      ctx.fillStyle = isLead ? 'rgba(6,78,59,0.9)' : isDangerSide ? 'rgba(127,29,29,0.9)' : isOncoming ? 'rgba(120,53,15,0.88)' : 'rgba(15,23,42,0.85)';
       ctx.strokeStyle = isLead ? '#34d399' : isDangerSide ? '#f87171' : isOncoming ? '#fbbf24' : '#64748b';
       ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.roundRect(sx - tw / 2, sy - 10, tw, 20, 6);
       ctx.fill();
       ctx.stroke();
-
       ctx.fillStyle = '#f8fafc';
       ctx.fillText(text, sx, sy);
     }
@@ -688,12 +939,9 @@ export class RealLogDualRenderer {
     this.controls.dispose();
     this._envRT?.dispose();
     this.asphaltTex?.dispose();
+    this.chevronTex?.dispose();
     this.renderer.dispose();
-    if (this.renderer.domElement.parentNode === this.container) {
-      this.container.removeChild(this.renderer.domElement);
-    }
-    if (this.overlayCanvas.parentNode === this.container) {
-      this.container.removeChild(this.overlayCanvas);
-    }
+    if (this.renderer.domElement.parentNode === this.container) this.container.removeChild(this.renderer.domElement);
+    if (this.overlayCanvas.parentNode === this.container) this.container.removeChild(this.overlayCanvas);
   }
 }

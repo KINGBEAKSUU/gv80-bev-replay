@@ -153,11 +153,11 @@
 
   <!-- 중앙 상단: 당근네비(TMAP/네이버) + 순정네비 통합 TBT & 과속카메라 -->
   <section class="navi-card">
-    <div class="tbt-icon">↱</div>
+    <div class="tbt-icon" id="tbtIcon">↱</div>
     <div class="tbt-info">
-      <div class="tbt-dist" id="naviDist">350 m</div>
-      <div class="tbt-sub" id="naviText">판교JC 우측 분기점 · 분당수서로</div>
-      <div class="tbt-src">당근네비(TMAP/네이버) + 순정네비 통합 · NOA 연동</div>
+      <div class="tbt-dist" id="naviDist">45 m</div>
+      <div class="tbt-sub" id="naviText">판교JC 우측 분기점 진출</div>
+      <div class="tbt-src" id="noaGuideText">NOA 우측 차선변경 예정 → 분기점 진출</div>
     </div>
     <div>
       <div class="cam-badge" id="camLimit">60</div>
@@ -235,8 +235,13 @@
     </div>
   </aside>
 
-  <!-- 하단 실차 로그 타임라인 -->
-  <footer class="timeline-dock">
+  <!-- 하단 실차 로그 타임라인 + 네비/NOA 시나리오 전환 -->
+  <footer class="timeline-dock" style="flex-wrap: wrap;">
+    <div style="display:flex; gap:6px; flex-wrap:wrap; width:100%; justify-content:center; padding-bottom:4px; border-bottom:1px solid rgba(148,163,184,0.16);">
+      <button type="button" class="chip-btn active" data-nav="lane_change_exit">① 차선변경 유도 → 우측 분기</button>
+      <button type="button" class="chip-btn" data-nav="already_in_exit">② 이미 진출차로 진입 (직결)</button>
+      <button type="button" class="chip-btn" data-nav="left_turn_signal">③ 교차로 좌회전 + 3D 신호등</button>
+    </div>
     <button type="button" class="chip-btn active" id="btnPlay">일시정지</button>
     <input type="range" id="scrubber" min="0" max="827" value="180" />
     <button type="button" class="chip-btn" id="btnRate">1.0x</button>
@@ -249,6 +254,7 @@
 
     const params = new URLSearchParams(window.location.search);
     let activeMode = params.get('mode') === 'realistic' ? 'realistic' : 'performance';
+    let activeNav = params.get('nav') || 'lane_change_exit';
     const camModes = ['fsd', 'top', 'hero', 'orbit'];
     let camIdx = 0;
 
@@ -274,6 +280,7 @@
       activeMode = mode;
       viewer = new RealLogDualRenderer(viewport, { mode });
       viewer.setCameraMode(camModes[camIdx]);
+      viewer.setNavScenario(activeNav);
 
       document.querySelectorAll('.mode-btn').forEach((b) => {
         b.classList.toggle('active', b.dataset.mode === mode);
@@ -287,6 +294,17 @@
     document.querySelectorAll('.mode-btn').forEach((b) => {
       b.addEventListener('click', () => {
         if (b.dataset.mode !== activeMode) mount(b.dataset.mode);
+      });
+    });
+
+    document.querySelectorAll('[data-nav]').forEach((b) => {
+      b.classList.toggle('active', b.dataset.nav === activeNav);
+      b.addEventListener('click', () => {
+        activeNav = b.dataset.nav;
+        viewer?.setNavScenario(activeNav);
+        document.querySelectorAll('[data-nav]').forEach((el) => {
+          el.classList.toggle('active', el.dataset.nav === activeNav);
+        });
       });
     });
 
@@ -336,7 +354,7 @@
       const cs = f.cs || {};
       if (playing) distTravelled += (cs.v || 0) * dt * playRate;
 
-      const counts = viewer.renderFrame(f, dt, timeSec);
+      const counts = viewer.renderFrame(f, dt, timeSec, distTravelled);
 
       // HUD 업데이트
       document.getElementById('hudSpeed').textContent = Math.round((cs.v || 0) * 3.6);
@@ -344,8 +362,8 @@
       const steer = cs.steer || 0;
       document.getElementById('hudSteerDeg').textContent = `${steer >= 0 ? '+' : ''}${steer.toFixed(1)}°`;
       document.getElementById('hudSteerSvg').style.transform = `rotate(${-steer * 1.4}deg)`;
-      document.getElementById('hudTurnL').classList.toggle('active', !!cs.lblink);
-      document.getElementById('hudTurnR').classList.toggle('active', !!cs.rblink);
+      document.getElementById('hudTurnL').classList.toggle('active', counts.blinker === 'left');
+      document.getElementById('hudTurnR').classList.toggle('active', counts.blinker === 'right');
       document.getElementById('hudBsdL').classList.toggle('alert', !!cs.lb);
       document.getElementById('hudBsdR').classList.toggle('alert', !!cs.rb);
       document.getElementById('hudObjCount').textContent =
@@ -360,9 +378,16 @@
         document.getElementById('hudLeadRel').textContent = '--';
       }
 
-      const remainTbt = Math.max(30, Math.round(480 - (distTravelled % 450)));
+      const nh = counts.navHud;
+      if (nh) {
+        document.getElementById('tbtIcon').textContent = nh.tbtIcon;
+        document.getElementById('naviDist').textContent = `${nh.tbtDistM} m`;
+        document.getElementById('naviText').textContent = nh.tbtTitle;
+        const guideEl = document.getElementById('noaGuideText');
+        guideEl.textContent = nh.noaGuide;
+        guideEl.style.color = nh.noaColor;
+      }
       const remainCam = Math.max(40, Math.round(360 - (distTravelled % 320)));
-      document.getElementById('naviDist').textContent = `${remainTbt} m`;
       document.getElementById('camLimit').textContent = f.navi?.speedLimit > 0 ? Math.round(f.navi.speedLimit) : 60;
       document.getElementById('camDist').textContent = `${remainCam}m`;
 
