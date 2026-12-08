@@ -245,9 +245,7 @@
   </footer>
 
   <script type="module">
-    import { createRealLogPlayer } from './src/sim/realLogAdapter.js';
-    import { RealisticBirdView } from './src/renderers/RealisticBirdView.js';
-    import { PerformanceBirdView } from './src/renderers/PerformanceBirdView.js';
+    import { RealLogDualRenderer } from './src/renderers/RealLogDualRenderer.js';
 
     const params = new URLSearchParams(window.location.search);
     let activeMode = params.get('mode') === 'realistic' ? 'realistic' : 'performance';
@@ -255,7 +253,17 @@
     let camIdx = 0;
 
     const viewport = document.getElementById('viewport');
-    const player = await createRealLogPlayer('./src/sim/realBevData.json');
+    const res = await fetch('./src/sim/realBevData.json');
+    const bevData = await res.json();
+    const frames = bevData.frames || [];
+    const totalFrames = frames.length;
+    const durationSec = totalFrames > 1 ? frames[totalFrames - 1].t - frames[0].t : 0;
+
+    let frameFloat = Math.min(180, totalFrames - 1);
+    let playing = true;
+    let playRate = 1.0;
+    let timeSec = 0;
+    let distTravelled = 0;
     let viewer = null;
 
     function mount(mode) {
@@ -264,9 +272,7 @@
         viewer = null;
       }
       activeMode = mode;
-      viewer = mode === 'realistic'
-        ? new RealisticBirdView(viewport, { colorKey: 'savileSilver' })
-        : new PerformanceBirdView(viewport, { colorKey: 'savileSilver' });
+      viewer = new RealLogDualRenderer(viewport, { mode });
       viewer.setCameraMode(camModes[camIdx]);
 
       document.querySelectorAll('.mode-btn').forEach((b) => {
@@ -285,19 +291,22 @@
     });
 
     const scrubber = document.getElementById('scrubber');
-    scrubber.max = Math.max(1, player.state.totalFrames - 1);
-    scrubber.addEventListener('input', (e) => player.setFrame(Number(e.target.value)));
+    scrubber.max = Math.max(1, totalFrames - 1);
+    scrubber.value = Math.floor(frameFloat);
+    scrubber.addEventListener('input', (e) => {
+      frameFloat = Number(e.target.value);
+    });
 
     const btnPlay = document.getElementById('btnPlay');
     btnPlay.addEventListener('click', () => {
-      const playing = player.togglePlay();
+      playing = !playing;
       btnPlay.textContent = playing ? '일시정지' : '재생';
     });
 
     const btnRate = document.getElementById('btnRate');
     btnRate.addEventListener('click', () => {
-      const r = player.cycleRate();
-      btnRate.textContent = `${r.toFixed(1)}x`;
+      playRate = playRate === 1.0 ? 1.5 : playRate === 1.5 ? 0.5 : 1.0;
+      btnRate.textContent = `${playRate.toFixed(1)}x`;
     });
 
     document.getElementById('btnCam').addEventListener('click', () => {
@@ -316,36 +325,50 @@
     function tick(now) {
       const dt = Math.min(0.05, (now - lastTs) / 1000);
       lastTs = now;
+      timeSec += dt;
 
-      const s = player.step(dt);
-      viewer?.render(s, dt);
+      if (playing && totalFrames > 1) {
+        frameFloat += dt * 14 * playRate;
+        if (frameFloat >= totalFrames) frameFloat = 0;
+      }
+      const idx = Math.max(0, Math.min(totalFrames - 1, Math.floor(frameFloat)));
+      const f = frames[idx];
+      const cs = f.cs || {};
+      if (playing) distTravelled += (cs.v || 0) * dt * playRate;
+
+      const counts = viewer.renderFrame(f, dt, timeSec);
 
       // HUD 업데이트
-      document.getElementById('hudSpeed').textContent = Math.round(s.speedKmh);
-      document.getElementById('hudMaxSpeed').textContent = Math.round(s.targetSpeedKmh);
-      document.getElementById('hudSteerDeg').textContent = `${s.steerDeg >= 0 ? '+' : ''}${s.steerDeg.toFixed(1)}°`;
-      document.getElementById('hudSteerSvg').style.transform = `rotate(${-s.steerDeg * 1.4}deg)`;
-      document.getElementById('hudTurnL').classList.toggle('active', s.turnSignal === 'left');
-      document.getElementById('hudTurnR').classList.toggle('active', s.turnSignal === 'right');
-      document.getElementById('hudBsdL').classList.toggle('alert', s.bsdLeft);
-      document.getElementById('hudBsdR').classList.toggle('alert', s.bsdRight);
-      document.getElementById('hudObjCount').textContent = `${s.sensorCounts.fused}대 (전방 ${s.sensorCounts.front} · 코너 ${s.sensorCounts.c24 + s.sensorCounts.c27})`;
+      document.getElementById('hudSpeed').textContent = Math.round((cs.v || 0) * 3.6);
+      document.getElementById('hudMaxSpeed').textContent = Math.round(cs.cruise || 60);
+      const steer = cs.steer || 0;
+      document.getElementById('hudSteerDeg').textContent = `${steer >= 0 ? '+' : ''}${steer.toFixed(1)}°`;
+      document.getElementById('hudSteerSvg').style.transform = `rotate(${-steer * 1.4}deg)`;
+      document.getElementById('hudTurnL').classList.toggle('active', !!cs.lblink);
+      document.getElementById('hudTurnR').classList.toggle('active', !!cs.rblink);
+      document.getElementById('hudBsdL').classList.toggle('alert', !!cs.lb);
+      document.getElementById('hudBsdR').classList.toggle('alert', !!cs.rb);
+      document.getElementById('hudObjCount').textContent =
+        `${counts.fusedCount}대 (전방 ${counts.frontCount} · 코너 ${counts.c24Count + counts.c27Count})`;
 
-      if (s.leadInfo) {
-        document.getElementById('hudLeadDist').textContent = `${s.leadInfo.dRel.toFixed(1)} m`;
-        const vr = Math.round(s.leadInfo.vRelKmh);
+      if (f.l1) {
+        document.getElementById('hudLeadDist').textContent = `${f.l1.d.toFixed(1)} m`;
+        const vr = Math.round((f.l1.v || 0) * 3.6);
         document.getElementById('hudLeadRel').textContent = `${vr > 0 ? '+' : ''}${vr} km/h`;
       } else {
         document.getElementById('hudLeadDist').textContent = '-- m';
         document.getElementById('hudLeadRel').textContent = '--';
       }
 
-      document.getElementById('naviDist').textContent = `${s.navi.tbtDistM} m`;
-      document.getElementById('camLimit').textContent = s.navi.camLimit;
-      document.getElementById('camDist').textContent = `${s.navi.camDistM}m`;
+      const remainTbt = Math.max(30, Math.round(480 - (distTravelled % 450)));
+      const remainCam = Math.max(40, Math.round(360 - (distTravelled % 320)));
+      document.getElementById('naviDist').textContent = `${remainTbt} m`;
+      document.getElementById('camLimit').textContent = f.navi?.speedLimit > 0 ? Math.round(f.navi.speedLimit) : 60;
+      document.getElementById('camDist').textContent = `${remainCam}m`;
 
-      scrubber.value = s.frameIdx;
-      document.getElementById('timeLbl').textContent = `${s.elapsedSec.toFixed(1)}s / ${s.durationSec.toFixed(1)}s`;
+      scrubber.value = idx;
+      const elapsed = f.t - frames[0].t;
+      document.getElementById('timeLbl').textContent = `${elapsed.toFixed(1)}s / ${durationSec.toFixed(1)}s`;
 
       fpsFrames += 1;
       fpsAccum += dt;
