@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GV80 실차 360° 버드뷰 — OpenGL ES 3.0 vs Google Filament PBR 비교</title>
+  <link rel="stylesheet" href="./src/styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three/build/three.module.min.js",
+        "three/addons/": "./vendor/three/examples/jsm/"
+      }
+    }
+  </script>
+  <style>
+    .navi-card {
+      position: fixed;
+      top: 72px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 25;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 10px 18px;
+      border-radius: 16px;
+      background: rgba(11, 17, 30, 0.86);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      backdrop-filter: blur(14px);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      min-width: 340px;
+    }
+    .tbt-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #10b981, #059669);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      font-weight: 900;
+      color: #fff;
+      flex-shrink: 0;
+    }
+    .tbt-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      flex: 1;
+    }
+    .tbt-dist {
+      font-size: 20px;
+      font-weight: 800;
+      color: #f8fafc;
+      line-height: 1.1;
+    }
+    .tbt-sub {
+      font-size: 12px;
+      color: #94a3b8;
+    }
+    .tbt-src {
+      font-size: 10px;
+      font-weight: 700;
+      color: #34d399;
+      letter-spacing: 0.4px;
+    }
+    .cam-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: #fff;
+      border: 4px solid #ef4444;
+      color: #0f172a;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 15px;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+    .cam-dist {
+      font-size: 10px;
+      color: #fca5a5;
+      font-weight: 700;
+      text-align: center;
+      margin-top: 2px;
+    }
+    .timeline-dock {
+      position: fixed;
+      left: 20px;
+      right: 20px;
+      bottom: 16px;
+      z-index: 25;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 16px;
+      border-radius: 14px;
+      background: rgba(11, 17, 30, 0.86);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      backdrop-filter: blur(12px);
+    }
+    .timeline-dock input[type="range"] {
+      flex: 1;
+      accent-color: #38bdf8;
+    }
+    .sensor-summary {
+      font-size: 11px;
+      color: #94a3b8;
+      margin-top: 6px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .sensor-summary b { color: #38bdf8; }
+    @media (max-width: 820px) {
+      .top-bar { flex-direction: column; gap: 6px; padding: 8px 10px; }
+      .brand-pill { font-size: 11px; padding: 4px 10px; }
+      .mode-switch { width: 100%; justify-content: center; }
+      .mode-btn { font-size: 11px; padding: 6px 8px; }
+      .navi-card { top: 96px; min-width: 260px; padding: 8px 12px; gap: 10px; }
+      .tbt-icon { width: 34px; height: 34px; font-size: 17px; }
+      .tbt-dist { font-size: 16px; }
+      .tbt-sub { font-size: 11px; }
+      .cam-badge { width: 36px; height: 36px; font-size: 13px; border-width: 3px; }
+      .hud-left { top: auto; bottom: 72px; left: 10px; transform: scale(0.82); transform-origin: bottom left; }
+      .perf-card { display: none; }
+      .timeline-dock { left: 10px; right: 10px; bottom: 10px; padding: 8px 10px; gap: 8px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="viewport"></div>
+
+  <!-- 상단 엔진 비교 전환 바 -->
+  <header class="top-bar">
+    <div class="brand-pill">
+      <span class="brand-dot"></span>
+      <span>GV80 실차 360° 로그 · openpilot-noa 앱 엔진 비교</span>
+    </div>
+    <div class="mode-switch">
+      <button type="button" class="mode-btn active" data-mode="performance">
+        OpenGL ES 3.0 스타일 (초경량 · 120FPS · 인식 우선)
+      </button>
+      <button type="button" class="mode-btn" data-mode="realistic">
+        Google Filament PBR 스타일 (실사 광택 · 그림자 · 60FPS)
+      </button>
+    </div>
+  </header>
+
+  <!-- 중앙 상단: 당근네비(TMAP/네이버) + 순정네비 통합 TBT & 과속카메라 -->
+  <section class="navi-card">
+    <div class="tbt-icon">↱</div>
+    <div class="tbt-info">
+      <div class="tbt-dist" id="naviDist">350 m</div>
+      <div class="tbt-sub" id="naviText">판교JC 우측 분기점 · 분당수서로</div>
+      <div class="tbt-src">당근네비(TMAP/네이버) + 순정네비 통합 · NOA 연동</div>
+    </div>
+    <div>
+      <div class="cam-badge" id="camLimit">60</div>
+      <div class="cam-dist" id="camDist">280m</div>
+    </div>
+  </section>
+
+  <!-- 좌측 실차 계기판 HUD -->
+  <aside class="hud-left">
+    <div class="glass-card">
+      <div class="gear-row">
+        <div class="gears">
+          <span>P</span><span>R</span><span>N</span><span class="active">D</span>
+        </div>
+        <div class="turn-arrows">
+          <span id="hudTurnL">◀</span>
+          <span id="hudTurnR">▶</span>
+        </div>
+      </div>
+      <div class="speed-block">
+        <div>
+          <span id="hudSpeed" class="speed-value">55</span>
+          <span class="speed-unit">km/h</span>
+        </div>
+        <div class="cruise-pill">
+          <div class="max-badge">NOA <span id="hudMaxSpeed">60</span></div>
+        </div>
+      </div>
+      <div class="steer-row">
+        <div class="steer-indicator">
+          <svg id="hudSteerSvg" class="steer-svg" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2">
+            <circle cx="12" cy="12" r="9" />
+            <circle cx="12" cy="12" r="2.2" />
+            <path d="M3.5 11h6m5 0h6M12 14.2V21" />
+          </svg>
+          <span id="hudSteerDeg">-0.4°</span>
+        </div>
+        <span id="hudHdaBadge" class="hda-badge">NOA 활성</span>
+      </div>
+    </div>
+
+    <div class="glass-card">
+      <div class="adas-metrics">
+        <div class="metric-box">
+          <div class="metric-label">선행차 거리</div>
+          <div id="hudLeadDist" class="metric-val">-- m</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-label">상대 속도</div>
+          <div id="hudLeadRel" class="metric-val">--</div>
+        </div>
+      </div>
+      <div class="bsd-row">
+        <div id="hudBsdL" class="bsd-pill">좌측 BSD</div>
+        <div id="hudBsdR" class="bsd-pill">우측 BSD</div>
+      </div>
+      <div class="sensor-summary">
+        <span>360° 레이더 통합 객체</span>
+        <b id="hudObjCount">0대</b>
+      </div>
+    </div>
+  </aside>
+
+  <!-- 우측 상단 안드로이드 엔진 스펙 & 실시간 성능 -->
+  <aside class="glass-card perf-card">
+    <div class="perf-title">
+      <span>엔진 비교 지표</span>
+      <span id="perfModeLabel" style="color: #38bdf8;">OpenGL ES 3.0 스타일</span>
+    </div>
+    <div class="perf-grid">
+      <div><span>예상 APK</span><strong id="specApk">~4 MB</strong></div>
+      <div><span>목표 프레임</span><strong id="specFps">120 FPS</strong></div>
+      <div><span>실측 FPS</span><strong id="perfFps">--</strong></div>
+      <div><span>Draw Calls</span><strong id="perfDraws">--</strong></div>
+    </div>
+  </aside>
+
+  <!-- 하단 실차 로그 타임라인 -->
+  <footer class="timeline-dock">
+    <button type="button" class="chip-btn active" id="btnPlay">일시정지</button>
+    <input type="range" id="scrubber" min="0" max="827" value="180" />
+    <button type="button" class="chip-btn" id="btnRate">1.0x</button>
+    <button type="button" class="chip-btn" id="btnCam">시점 전환</button>
+    <span id="timeLbl" style="font-family: monospace; font-size: 12px; color: #cbd5e1; min-width: 110px; text-align: right;">00:00 / 00:59</span>
+  </footer>
+
+  <script type="module">
+    import { createRealLogPlayer } from './src/sim/realLogAdapter.js';
+    import { RealisticBirdView } from './src/renderers/RealisticBirdView.js';
+    import { PerformanceBirdView } from './src/renderers/PerformanceBirdView.js';
+
+    const params = new URLSearchParams(window.location.search);
+    let activeMode = params.get('mode') === 'realistic' ? 'realistic' : 'performance';
+    const camModes = ['fsd', 'top', 'hero', 'orbit'];
+    let camIdx = 0;
+
+    const viewport = document.getElementById('viewport');
+    const player = await createRealLogPlayer('./src/sim/realBevData.json');
+    let viewer = null;
+
+    function mount(mode) {
+      if (viewer) {
+        viewer.dispose();
+        viewer = null;
+      }
+      activeMode = mode;
+      viewer = mode === 'realistic'
+        ? new RealisticBirdView(viewport, { colorKey: 'savileSilver' })
+        : new PerformanceBirdView(viewport, { colorKey: 'savileSilver' });
+      viewer.setCameraMode(camModes[camIdx]);
+
+      document.querySelectorAll('.mode-btn').forEach((b) => {
+        b.classList.toggle('active', b.dataset.mode === mode);
+      });
+      document.getElementById('perfModeLabel').textContent =
+        mode === 'realistic' ? 'Google Filament PBR 스타일' : 'OpenGL ES 3.0 스타일';
+      document.getElementById('specApk').textContent = mode === 'realistic' ? '~22 MB' : '~4 MB';
+      document.getElementById('specFps').textContent = mode === 'realistic' ? '60 FPS' : '120 FPS';
+    }
+
+    document.querySelectorAll('.mode-btn').forEach((b) => {
+      b.addEventListener('click', () => {
+        if (b.dataset.mode !== activeMode) mount(b.dataset.mode);
+      });
+    });
+
+    const scrubber = document.getElementById('scrubber');
+    scrubber.max = Math.max(1, player.state.totalFrames - 1);
+    scrubber.addEventListener('input', (e) => player.setFrame(Number(e.target.value)));
+
+    const btnPlay = document.getElementById('btnPlay');
+    btnPlay.addEventListener('click', () => {
+      const playing = player.togglePlay();
+      btnPlay.textContent = playing ? '일시정지' : '재생';
+    });
+
+    const btnRate = document.getElementById('btnRate');
+    btnRate.addEventListener('click', () => {
+      const r = player.cycleRate();
+      btnRate.textContent = `${r.toFixed(1)}x`;
+    });
+
+    document.getElementById('btnCam').addEventListener('click', () => {
+      camIdx = (camIdx + 1) % camModes.length;
+      viewer?.setCameraMode(camModes[camIdx]);
+    });
+
+    window.addEventListener('resize', () => viewer?.resize(window.innerWidth, window.innerHeight));
+
+    mount(activeMode);
+
+    let lastTs = performance.now();
+    let fpsFrames = 0;
+    let fpsAccum = 0;
+
+    function tick(now) {
+      const dt = Math.min(0.05, (now - lastTs) / 1000);
+      lastTs = now;
+
+      const s = player.step(dt);
+      viewer?.render(s, dt);
+
+      // HUD 업데이트
+      document.getElementById('hudSpeed').textContent = Math.round(s.speedKmh);
+      document.getElementById('hudMaxSpeed').textContent = Math.round(s.targetSpeedKmh);
+      document.getElementById('hudSteerDeg').textContent = `${s.steerDeg >= 0 ? '+' : ''}${s.steerDeg.toFixed(1)}°`;
+      document.getElementById('hudSteerSvg').style.transform = `rotate(${-s.steerDeg * 1.4}deg)`;
+      document.getElementById('hudTurnL').classList.toggle('active', s.turnSignal === 'left');
+      document.getElementById('hudTurnR').classList.toggle('active', s.turnSignal === 'right');
+      document.getElementById('hudBsdL').classList.toggle('alert', s.bsdLeft);
+      document.getElementById('hudBsdR').classList.toggle('alert', s.bsdRight);
+      document.getElementById('hudObjCount').textContent = `${s.sensorCounts.fused}대 (전방 ${s.sensorCounts.front} · 코너 ${s.sensorCounts.c24 + s.sensorCounts.c27})`;
+
+      if (s.leadInfo) {
+        document.getElementById('hudLeadDist').textContent = `${s.leadInfo.dRel.toFixed(1)} m`;
+        const vr = Math.round(s.leadInfo.vRelKmh);
+        document.getElementById('hudLeadRel').textContent = `${vr > 0 ? '+' : ''}${vr} km/h`;
+      } else {
+        document.getElementById('hudLeadDist').textContent = '-- m';
+        document.getElementById('hudLeadRel').textContent = '--';
+      }
+
+      document.getElementById('naviDist').textContent = `${s.navi.tbtDistM} m`;
+      document.getElementById('camLimit').textContent = s.navi.camLimit;
+      document.getElementById('camDist').textContent = `${s.navi.camDistM}m`;
+
+      scrubber.value = s.frameIdx;
+      document.getElementById('timeLbl').textContent = `${s.elapsedSec.toFixed(1)}s / ${s.durationSec.toFixed(1)}s`;
+
+      fpsFrames += 1;
+      fpsAccum += dt;
+      if (fpsAccum >= 0.4) {
+        document.getElementById('perfFps').textContent = Math.round(fpsFrames / fpsAccum);
+        const info = viewer?.renderer?.info?.render;
+        if (info) document.getElementById('perfDraws').textContent = info.calls;
+        fpsFrames = 0;
+        fpsAccum = 0;
+      }
+
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  </script>
+</body>
+</html>
