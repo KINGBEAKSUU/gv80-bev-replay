@@ -1,9 +1,9 @@
 {
-  "tagName": "v1.8.2",
-  "versionName": "1.8.2",
-  "versionCode": 34,
-  "arm64Url": "https://raw.githubusercontent.com/KINGBEAKSUU/gv80-bev-replay/main/apk/CommaBev-v1.8.2-arm64.apk",
-  "x86_64Url": "https://raw.githubusercontent.com/KINGBEAKSUU/gv80-bev-replay/main/apk/CommaBev-v1.8.2-x86_64.apk",
-  "apkUrl": "https://raw.githubusercontent.com/KINGBEAKSUU/gv80-bev-replay/main/apk/CommaBev-v1.8.2-arm64.apk",
-  "notes": "미니맵 상단 바·3종 버튼 균일 글래스 캡슐 툴바 리디자인(위치 이동 / 크기·가로·세로·분할 | 좌우 | 숨김), HUD 경로안내·속도·기어·MAX·제한속도/안전알림 크기 약 18~20% 확대"
+  "tagName": "v1.9.0",
+  "versionName": "1.9.0",
+  "versionCode": 35,
+  "arm64Url": "https://raw.githubusercontent.com/KINGBEAKSUU/gv80-bev-replay/main/apk/CommaBev-v1.9.0-arm64.apk",
+  "x86_64Url": "https://raw.githubusercontent.com/KINGBEAKSUU/gv80-bev-replay/main/apk/CommaBev-v1.9.0-x86_64.apk",
+  "apkUrl": "https://raw.githubusercontent.com/KINGBEAKSUU/gv80-bev-replay/main/apk/CommaBev-v1.9.0-arm64.apk",
+  "notes": "미니맵 상단 검정 띠 완전 제거 + 우측 단일 글래스 캡슐 통합(✥ 이동 | 분할 | 숨김 / 플로팅 | 좌우 | 숨김), 4개 모서리 반투명 글래스 자유 비율·크기 조절 핸들 및 자동 고정 저장"
 }
