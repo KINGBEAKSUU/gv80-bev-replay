@@ -1,9 +1,9 @@
 {
-  "tagName": "v1.8.0",
-  "versionName": "1.8.0",
-  "versionCode": 32,
-  "arm64Url": "https://raw.githubusercontent.com/KINGBEAKSUU/gv80-bev-replay/main/apk/CommaBev-v1.8.0-arm64.apk",
-  "x86_64Url": "https://raw.githubusercontent.com/KINGBEAKSUU/gv80-bev-replay/main/apk/CommaBev-v1.8.0-x86_64.apk",
-  "apkUrl": "https://raw.githubusercontent.com/KINGBEAKSUU/gv80-bev-replay/main/apk/CommaBev-v1.8.0-arm64.apk",
-  "notes": "음성안내 시 미디어 볼륨 자동 줄임(Audio Ducking), 음성안내(TTS)·제한속도/경고 알림음 2종 개별 볼륨 조절, 눈이 편안한 5단 접이식 서랍장 설정 UI(주간/야간 자동 색 테마) 전면 리디자인"
+  "tagName": "v1.8.1",
+  "versionName": "1.8.1",
+  "versionCode": 33,
+  "arm64Url": "https://raw.githubusercontent.com/KINGBEAKSUU/gv80-bev-replay/main/apk/CommaBev-v1.8.1-arm64.apk",
+  "x86_64Url": "https://raw.githubusercontent.com/KINGBEAKSUU/gv80-bev-replay/main/apk/CommaBev-v1.8.1-x86_64.apk",
+  "apkUrl": "https://raw.githubusercontent.com/KINGBEAKSUU/gv80-bev-replay/main/apk/CommaBev-v1.8.1-arm64.apk",
+  "notes": "AudioTrack 기반 고품격 4종 내비 알림음(진동모드에서도 확실히 재생), 무료 고음질 한국어 TTS(1.18배속)·네이버 클로바 Voice·기기 고속 TTS 3종 선택 지원"
 }
