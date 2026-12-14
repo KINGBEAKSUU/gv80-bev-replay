@@ -1,9 +1,9 @@
 {
-  "tagName": "v1.9.0",
-  "versionName": "1.9.0",
-  "versionCode": 35,
-  "arm64Url": "https://raw.githubusercontent.com/KINGBEAKSUU/gv80-bev-replay/main/apk/CommaBev-v1.9.0-arm64.apk",
-  "x86_64Url": "https://raw.githubusercontent.com/KINGBEAKSUU/gv80-bev-replay/main/apk/CommaBev-v1.9.0-x86_64.apk",
-  "apkUrl": "https://raw.githubusercontent.com/KINGBEAKSUU/gv80-bev-replay/main/apk/CommaBev-v1.9.0-arm64.apk",
-  "notes": "미니맵 상단 검정 띠 완전 제거 + 우측 단일 글래스 캡슐 통합(✥ 이동 | 분할 | 숨김 / 플로팅 | 좌우 | 숨김), 4개 모서리 반투명 글래스 자유 비율·크기 조절 핸들 및 자동 고정 저장"
+  "tagName": "v1.9.1",
+  "versionName": "1.9.1",
+  "versionCode": 36,
+  "arm64Url": "https://raw.githubusercontent.com/KINGBEAKSUU/gv80-bev-replay/main/apk/CommaBev-v1.9.1-arm64.apk",
+  "x86_64Url": "https://raw.githubusercontent.com/KINGBEAKSUU/gv80-bev-replay/main/apk/CommaBev-v1.9.1-x86_64.apk",
+  "apkUrl": "https://raw.githubusercontent.com/KINGBEAKSUU/gv80-bev-replay/main/apk/CommaBev-v1.9.1-arm64.apk",
+  "notes": "우측 베젤 복구 탭 상하 드래그 이동 및 위치 저장, 미니맵 상·하단 캡슐 디자인 100% 통일(높이 30dp·구분선·글래스 테두리), UI 간섭 방지 최소 크기 마지노선(200×180dp) 적용"
 }
