@@ -1,9 +1,9 @@
 {
-  "tagName": "v1.9.2",
-  "versionName": "1.9.2",
-  "versionCode": 37,
-  "arm64Url": "https://raw.githubusercontent.com/KINGBEAKSUU/gv80-bev-replay/main/apk/CommaBev-v1.9.2-arm64.apk",
-  "x86_64Url": "https://raw.githubusercontent.com/KINGBEAKSUU/gv80-bev-replay/main/apk/CommaBev-v1.9.2-x86_64.apk",
-  "apkUrl": "https://raw.githubusercontent.com/KINGBEAKSUU/gv80-bev-replay/main/apk/CommaBev-v1.9.2-arm64.apk",
-  "notes": "설정 창 실시간 주간/야간 테마 전환, 하단 도크·데모 바 글래스 캡슐 통일 및 수직 배치, 현재 속도 68dp 대형화 + TBT 자동 간섭 방지, 제한속도 거리·안전알림 고대비 알약 배지 적용"
+  "tagName": "v1.9.3",
+  "versionName": "1.9.3",
+  "versionCode": 38,
+  "arm64Url": "https://raw.githubusercontent.com/KINGBEAKSUU/gv80-bev-replay/main/apk/CommaBev-v1.9.3-arm64.apk",
+  "x86_64Url": "https://raw.githubusercontent.com/KINGBEAKSUU/gv80-bev-replay/main/apk/CommaBev-v1.9.3-x86_64.apk",
+  "apkUrl": "https://raw.githubusercontent.com/KINGBEAKSUU/gv80-bev-replay/main/apk/CommaBev-v1.9.3-arm64.apk",
+  "notes": "미니맵 최소화 우측 베젤 복구 탭 슬림 글래스+벡터 쉐브론 리디자인, 위·아래 양방향 자유 드래그 수정 및 플로팅↔최소화 반복 시 저장 위치 영구 복원"
 }
