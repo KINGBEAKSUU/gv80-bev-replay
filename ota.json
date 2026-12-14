@@ -1,9 +1,9 @@
 {
-  "tagName": "v1.5.0",
-  "versionName": "1.5.0",
-  "versionCode": 24,
-  "arm64Url": "https://raw.githubusercontent.com/KINGBEAKSUU/gv80-bev-replay/main/apk/CommaBev-v1.5.0-arm64.apk",
-  "x86_64Url": "https://raw.githubusercontent.com/KINGBEAKSUU/gv80-bev-replay/main/apk/CommaBev-v1.5.0-x86_64.apk",
-  "apkUrl": "https://raw.githubusercontent.com/KINGBEAKSUU/gv80-bev-replay/main/apk/CommaBev-v1.5.0-arm64.apk",
-  "notes": "주변 차량 기본기 전면 재조각: Catmull-Rom 스플라인 곡면 서브디비전, 휠하우스 컷아웃(바퀴 간섭 제거), 전·후면 그린하우스 유리창 복원, 입체 음각 헤드램프·테일램프 하우징 및 오목한 알로이 휠 적용"
+  "tagName": "v1.6.0",
+  "versionName": "1.6.0",
+  "versionCode": 25,
+  "arm64Url": "https://raw.githubusercontent.com/KINGBEAKSUU/gv80-bev-replay/main/apk/CommaBev-v1.6.0-arm64.apk",
+  "x86_64Url": "https://raw.githubusercontent.com/KINGBEAKSUU/gv80-bev-replay/main/apk/CommaBev-v1.6.0-x86_64.apk",
+  "apkUrl": "https://raw.githubusercontent.com/KINGBEAKSUU/gv80-bev-replay/main/apk/CommaBev-v1.6.0-arm64.apk",
+  "notes": "주변 차량 5종(세단·SUV·픽업·트럭·버스)·오토바이·보행자 전부 실제 3D GLB + 쿨 매트 클레이 재질로 전면 교체, 앱 패키지명 com.bard.commabev 변경 및 gv80 문구 제거"
 }
