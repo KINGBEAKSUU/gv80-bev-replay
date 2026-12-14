@@ -1,9 +1,9 @@
 {
-  "tagName": "v1.3.3",
-  "versionName": "1.3.3",
-  "versionCode": 22,
-  "arm64Url": "https://raw.githubusercontent.com/KINGBEAKSUU/gv80-bev-replay/main/apk/CommaBev-v1.3.3-arm64.apk",
-  "x86_64Url": "https://raw.githubusercontent.com/KINGBEAKSUU/gv80-bev-replay/main/apk/CommaBev-v1.3.3-x86_64.apk",
-  "apkUrl": "https://raw.githubusercontent.com/KINGBEAKSUU/gv80-bev-replay/main/apk/CommaBev-v1.3.3-arm64.apk",
-  "notes": "버드뷰 재정렬(시점 복귀) 버튼을 화이트 미니멀 SVG 벡터 아이콘으로 교체하고 하단 도크 5개 버튼 크기(36dp) 완전 통일"
+  "tagName": "v1.4.0",
+  "versionName": "1.4.0",
+  "versionCode": 23,
+  "arm64Url": "https://raw.githubusercontent.com/KINGBEAKSUU/gv80-bev-replay/main/apk/CommaBev-v1.4.0-arm64.apk",
+  "x86_64Url": "https://raw.githubusercontent.com/KINGBEAKSUU/gv80-bev-replay/main/apk/CommaBev-v1.4.0-x86_64.apk",
+  "apkUrl": "https://raw.githubusercontent.com/KINGBEAKSUU/gv80-bev-replay/main/apk/CommaBev-v1.4.0-arm64.apk",
+  "notes": "미니맵 복구 버튼 우측 베젤 엣지 슬라이드 탭 적용, GV80 카본 메탈 광택 정밀 튜닝, 주변 차량·오토바이·보행자·라바콘 쿨 매트 클레이 정밀 모델링 업그레이드"
 }
