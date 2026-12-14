@@ -1,9 +1,9 @@
 {
-  "tagName": "v1.6.4",
-  "versionName": "1.6.4",
-  "versionCode": 29,
-  "arm64Url": "https://raw.githubusercontent.com/KINGBEAKSUU/gv80-bev-replay/main/apk/CommaBev-v1.6.4-arm64.apk",
-  "x86_64Url": "https://raw.githubusercontent.com/KINGBEAKSUU/gv80-bev-replay/main/apk/CommaBev-v1.6.4-x86_64.apk",
-  "apkUrl": "https://raw.githubusercontent.com/KINGBEAKSUU/gv80-bev-replay/main/apk/CommaBev-v1.6.4-arm64.apk",
-  "notes": "분할화면 제한속도 중복 제거(미니맵 상단 우측에만 1개 표시), 방지턱·안전주의 표지판 여러 개일 때 제한속도 옆으로 나란히 줄지어 표시(평소=속도계 우측, 분할=미니맵 우상단)"
+  "tagName": "v1.7.0",
+  "versionName": "1.7.0",
+  "versionCode": 30,
+  "arm64Url": "https://raw.githubusercontent.com/KINGBEAKSUU/gv80-bev-replay/main/apk/CommaBev-v1.7.0-arm64.apk",
+  "x86_64Url": "https://raw.githubusercontent.com/KINGBEAKSUU/gv80-bev-replay/main/apk/CommaBev-v1.7.0-x86_64.apk",
+  "apkUrl": "https://raw.githubusercontent.com/KINGBEAKSUU/gv80-bev-replay/main/apk/CommaBev-v1.7.0-arm64.apk",
+  "notes": "1톤 화물트럭(포터 스타일 캡오버 카고, 14재질 분리 고품질 3D GLB) 신규 추가 및 차선변경 데모 주행 배치"
 }
