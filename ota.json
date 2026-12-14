@@ -1,9 +1,9 @@
 {
-  "tagName": "v1.6.3",
-  "versionName": "1.6.3",
-  "versionCode": 28,
-  "arm64Url": "https://raw.githubusercontent.com/KINGBEAKSUU/gv80-bev-replay/main/apk/CommaBev-v1.6.3-arm64.apk",
-  "x86_64Url": "https://raw.githubusercontent.com/KINGBEAKSUU/gv80-bev-replay/main/apk/CommaBev-v1.6.3-x86_64.apk",
-  "apkUrl": "https://raw.githubusercontent.com/KINGBEAKSUU/gv80-bev-replay/main/apk/CommaBev-v1.6.3-arm64.apk",
-  "notes": "자차 차선변경 시 주변 차량이 예상 경로를 따라 같이 회전하던 버그 수정(실제 도로 차선 곡률 기준으로 정렬) + 트럭 컨테이너 짐칸·오토바이 라이더·보행자 걷기 포즈 포함"
+  "tagName": "v1.6.4",
+  "versionName": "1.6.4",
+  "versionCode": 29,
+  "arm64Url": "https://raw.githubusercontent.com/KINGBEAKSUU/gv80-bev-replay/main/apk/CommaBev-v1.6.4-arm64.apk",
+  "x86_64Url": "https://raw.githubusercontent.com/KINGBEAKSUU/gv80-bev-replay/main/apk/CommaBev-v1.6.4-x86_64.apk",
+  "apkUrl": "https://raw.githubusercontent.com/KINGBEAKSUU/gv80-bev-replay/main/apk/CommaBev-v1.6.4-arm64.apk",
+  "notes": "분할화면 제한속도 중복 제거(미니맵 상단 우측에만 1개 표시), 방지턱·안전주의 표지판 여러 개일 때 제한속도 옆으로 나란히 줄지어 표시(평소=속도계 우측, 분할=미니맵 우상단)"
 }
