@@ -1,9 +1,9 @@
 {
-  "tagName": "v1.2.3",
-  "versionName": "1.2.3",
-  "versionCode": 17,
-  "arm64Url": "https://raw.githubusercontent.com/KINGBEAKSUU/gv80-bev-replay/main/apk/CommaBev-v1.2.3-arm64.apk",
-  "x86_64Url": "https://raw.githubusercontent.com/KINGBEAKSUU/gv80-bev-replay/main/apk/CommaBev-v1.2.3-x86_64.apk",
-  "apkUrl": "https://raw.githubusercontent.com/KINGBEAKSUU/gv80-bev-replay/main/apk/CommaBev-v1.2.3-arm64.apk",
-  "notes": "팝업 미니맵 전용 40dp 드래그 헤더 바('⠿ 이동' + 굵은 핸들 바), 드래그 파란 테두리 피드백, 마지막 위치 자동 저장, 지도 엔진 버튼 하단 분리"
+  "tagName": "v1.2.4",
+  "versionName": "1.2.4",
+  "versionCode": 18,
+  "arm64Url": "https://raw.githubusercontent.com/KINGBEAKSUU/gv80-bev-replay/main/apk/CommaBev-v1.2.4-arm64.apk",
+  "x86_64Url": "https://raw.githubusercontent.com/KINGBEAKSUU/gv80-bev-replay/main/apk/CommaBev-v1.2.4-x86_64.apk",
+  "apkUrl": "https://raw.githubusercontent.com/KINGBEAKSUU/gv80-bev-replay/main/apk/CommaBev-v1.2.4-arm64.apk",
+  "notes": "우측 미니맵 플로팅 복구 버튼(➤) 위치 하향 조정(가로 96dp / 세로 128dp)으로 터치 편의성 개선"
 }
