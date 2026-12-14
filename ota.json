@@ -1,9 +1,9 @@
 {
-  "tagName": "v1.2.1",
-  "versionName": "1.2.1",
-  "versionCode": 15,
-  "arm64Url": "https://raw.githubusercontent.com/KINGBEAKSUU/gv80-bev-replay/main/apk/CommaBev-v1.2.1-arm64.apk",
-  "x86_64Url": "https://raw.githubusercontent.com/KINGBEAKSUU/gv80-bev-replay/main/apk/CommaBev-v1.2.1-x86_64.apk",
-  "apkUrl": "https://raw.githubusercontent.com/KINGBEAKSUU/gv80-bev-replay/main/apk/CommaBev-v1.2.1-arm64.apk",
-  "notes": "실기기·폴드폰 세로/가로 미니맵 정상 표시, MapLibre 다중 스타일 폴백, 창모드 변환 무한 루프(기본→가로→세로→분할→기본), 폴드 반응형 버튼 배치 수정"
+  "tagName": "v1.2.2",
+  "versionName": "1.2.2",
+  "versionCode": 16,
+  "arm64Url": "https://raw.githubusercontent.com/KINGBEAKSUU/gv80-bev-replay/main/apk/CommaBev-v1.2.2-arm64.apk",
+  "x86_64Url": "https://raw.githubusercontent.com/KINGBEAKSUU/gv80-bev-replay/main/apk/CommaBev-v1.2.2-x86_64.apk",
+  "apkUrl": "https://raw.githubusercontent.com/KINGBEAKSUU/gv80-bev-replay/main/apk/CommaBev-v1.2.2-arm64.apk",
+  "notes": "SK TMAP 실시간 미니맵(TmapNavController) 추가, TMAP·네이버·무료3D 3종 전환 및 TMAP App Key 설정 복구, 인증 오류 시 자동 폴백 지원"
 }
