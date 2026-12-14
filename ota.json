@@ -1,9 +1,9 @@
 {
-  "tagName": "v1.6.2",
-  "versionName": "1.6.2",
-  "versionCode": 27,
-  "arm64Url": "https://raw.githubusercontent.com/KINGBEAKSUU/gv80-bev-replay/main/apk/CommaBev-v1.6.2-arm64.apk",
-  "x86_64Url": "https://raw.githubusercontent.com/KINGBEAKSUU/gv80-bev-replay/main/apk/CommaBev-v1.6.2-x86_64.apk",
-  "apkUrl": "https://raw.githubusercontent.com/KINGBEAKSUU/gv80-bev-replay/main/apk/CommaBev-v1.6.2-arm64.apk",
-  "notes": "대형트럭 컨테이너 트레일러(짐칸+듀얼액슬) 합체, 오토바이 풀페이스 헬멧 라이더 탑승, 보행자 자연스러운 걷기 포즈 베이크 및 진행방향 자동 회전 적용"
+  "tagName": "v1.6.3",
+  "versionName": "1.6.3",
+  "versionCode": 28,
+  "arm64Url": "https://raw.githubusercontent.com/KINGBEAKSUU/gv80-bev-replay/main/apk/CommaBev-v1.6.3-arm64.apk",
+  "x86_64Url": "https://raw.githubusercontent.com/KINGBEAKSUU/gv80-bev-replay/main/apk/CommaBev-v1.6.3-x86_64.apk",
+  "apkUrl": "https://raw.githubusercontent.com/KINGBEAKSUU/gv80-bev-replay/main/apk/CommaBev-v1.6.3-arm64.apk",
+  "notes": "자차 차선변경 시 주변 차량이 예상 경로를 따라 같이 회전하던 버그 수정(실제 도로 차선 곡률 기준으로 정렬) + 트럭 컨테이너 짐칸·오토바이 라이더·보행자 걷기 포즈 포함"
 }
