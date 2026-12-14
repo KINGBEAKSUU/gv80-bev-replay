@@ -1,9 +1,9 @@
 {
-  "tagName": "v1.2.4",
-  "versionName": "1.2.4",
-  "versionCode": 18,
-  "arm64Url": "https://raw.githubusercontent.com/KINGBEAKSUU/gv80-bev-replay/main/apk/CommaBev-v1.2.4-arm64.apk",
-  "x86_64Url": "https://raw.githubusercontent.com/KINGBEAKSUU/gv80-bev-replay/main/apk/CommaBev-v1.2.4-x86_64.apk",
-  "apkUrl": "https://raw.githubusercontent.com/KINGBEAKSUU/gv80-bev-replay/main/apk/CommaBev-v1.2.4-arm64.apk",
-  "notes": "우측 미니맵 플로팅 복구 버튼(➤) 위치 하향 조정(가로 96dp / 세로 128dp)으로 터치 편의성 개선"
+  "tagName": "v1.3.0",
+  "versionName": "1.3.0",
+  "versionCode": 19,
+  "arm64Url": "https://raw.githubusercontent.com/KINGBEAKSUU/gv80-bev-replay/main/apk/CommaBev-v1.3.0-arm64.apk",
+  "x86_64Url": "https://raw.githubusercontent.com/KINGBEAKSUU/gv80-bev-replay/main/apk/CommaBev-v1.3.0-x86_64.apk",
+  "apkUrl": "https://raw.githubusercontent.com/KINGBEAKSUU/gv80-bev-replay/main/apk/CommaBev-v1.3.0-arm64.apk",
+  "notes": "단독 내비(목적지 검색·TMAP 경로·한국어 TTS·콤마 UDP 7706 TBT 직접 송신) 및 분할 화면 좌·우 완전 대칭 스왑 부드러운 애니메이션 적용"
 }
