@@ -1,9 +1,9 @@
 {
-  "tagName": "v1.8.1",
-  "versionName": "1.8.1",
-  "versionCode": 33,
-  "arm64Url": "https://raw.githubusercontent.com/KINGBEAKSUU/gv80-bev-replay/main/apk/CommaBev-v1.8.1-arm64.apk",
-  "x86_64Url": "https://raw.githubusercontent.com/KINGBEAKSUU/gv80-bev-replay/main/apk/CommaBev-v1.8.1-x86_64.apk",
-  "apkUrl": "https://raw.githubusercontent.com/KINGBEAKSUU/gv80-bev-replay/main/apk/CommaBev-v1.8.1-arm64.apk",
-  "notes": "AudioTrack 기반 고품격 4종 내비 알림음(진동모드에서도 확실히 재생), 무료 고음질 한국어 TTS(1.18배속)·네이버 클로바 Voice·기기 고속 TTS 3종 선택 지원"
+  "tagName": "v1.8.2",
+  "versionName": "1.8.2",
+  "versionCode": 34,
+  "arm64Url": "https://raw.githubusercontent.com/KINGBEAKSUU/gv80-bev-replay/main/apk/CommaBev-v1.8.2-arm64.apk",
+  "x86_64Url": "https://raw.githubusercontent.com/KINGBEAKSUU/gv80-bev-replay/main/apk/CommaBev-v1.8.2-x86_64.apk",
+  "apkUrl": "https://raw.githubusercontent.com/KINGBEAKSUU/gv80-bev-replay/main/apk/CommaBev-v1.8.2-arm64.apk",
+  "notes": "미니맵 상단 바·3종 버튼 균일 글래스 캡슐 툴바 리디자인(위치 이동 / 크기·가로·세로·분할 | 좌우 | 숨김), HUD 경로안내·속도·기어·MAX·제한속도/안전알림 크기 약 18~20% 확대"
 }
