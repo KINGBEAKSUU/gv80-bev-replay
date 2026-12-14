@@ -1,9 +1,9 @@
 {
-  "tagName": "v1.6.0",
-  "versionName": "1.6.0",
-  "versionCode": 25,
-  "arm64Url": "https://raw.githubusercontent.com/KINGBEAKSUU/gv80-bev-replay/main/apk/CommaBev-v1.6.0-arm64.apk",
-  "x86_64Url": "https://raw.githubusercontent.com/KINGBEAKSUU/gv80-bev-replay/main/apk/CommaBev-v1.6.0-x86_64.apk",
-  "apkUrl": "https://raw.githubusercontent.com/KINGBEAKSUU/gv80-bev-replay/main/apk/CommaBev-v1.6.0-arm64.apk",
-  "notes": "주변 차량 5종(세단·SUV·픽업·트럭·버스)·오토바이·보행자 전부 실제 3D GLB + 쿨 매트 클레이 재질로 전면 교체, 앱 패키지명 com.bard.commabev 변경 및 gv80 문구 제거"
+  "tagName": "v1.6.1",
+  "versionName": "1.6.1",
+  "versionCode": 26,
+  "arm64Url": "https://raw.githubusercontent.com/KINGBEAKSUU/gv80-bev-replay/main/apk/CommaBev-v1.6.1-arm64.apk",
+  "x86_64Url": "https://raw.githubusercontent.com/KINGBEAKSUU/gv80-bev-replay/main/apk/CommaBev-v1.6.1-x86_64.apk",
+  "apkUrl": "https://raw.githubusercontent.com/KINGBEAKSUU/gv80-bev-replay/main/apk/CommaBev-v1.6.1-arm64.apk",
+  "notes": "트럭 24개 재질 분리 고품질 대형 트랙터 GLB 교체 및 버스 전면 메쉬 무손실급 재변환(깨짐 완전 수정)"
 }
