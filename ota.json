@@ -1,9 +1,9 @@
 {
-  "tagName": "v1.9.3",
-  "versionName": "1.9.3",
-  "versionCode": 38,
-  "arm64Url": "https://raw.githubusercontent.com/KINGBEAKSUU/gv80-bev-replay/main/apk/CommaBev-v1.9.3-arm64.apk",
-  "x86_64Url": "https://raw.githubusercontent.com/KINGBEAKSUU/gv80-bev-replay/main/apk/CommaBev-v1.9.3-x86_64.apk",
-  "apkUrl": "https://raw.githubusercontent.com/KINGBEAKSUU/gv80-bev-replay/main/apk/CommaBev-v1.9.3-arm64.apk",
-  "notes": "미니맵 최소화 우측 베젤 복구 탭 슬림 글래스+벡터 쉐브론 리디자인, 위·아래 양방향 자유 드래그 수정 및 플로팅↔최소화 반복 시 저장 위치 영구 복원"
+  "tagName": "v1.9.4",
+  "versionName": "1.9.4",
+  "versionCode": 39,
+  "arm64Url": "https://raw.githubusercontent.com/KINGBEAKSUU/gv80-bev-replay/main/apk/CommaBev-v1.9.4-arm64.apk",
+  "x86_64Url": "https://raw.githubusercontent.com/KINGBEAKSUU/gv80-bev-replay/main/apk/CommaBev-v1.9.4-x86_64.apk",
+  "apkUrl": "https://raw.githubusercontent.com/KINGBEAKSUU/gv80-bev-replay/main/apk/CommaBev-v1.9.4-arm64.apk",
+  "notes": "24-bit 깊이 버퍼(EGL_DEPTH_SIZE 24) 우선 적용 및 카메라 near/far 최적화로 자차 창문·크롬 몰딩·휠 림 톱니 깨짐(Z-fighting) 완전 제거"
 }
