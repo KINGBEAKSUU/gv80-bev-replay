@@ -1,9 +1,9 @@
 {
-  "tagName": "v2.0.1",
-  "versionName": "2.0.1",
-  "versionCode": 48,
-  "arm64Url": "https://github.com/KINGBEAKSUU/gv80-bev-replay/releases/download/v2.0.1/CommaBev-v2.0.1-arm64.apk",
-  "x86_64Url": "https://github.com/KINGBEAKSUU/gv80-bev-replay/releases/download/v2.0.1/CommaBev-v2.0.1-x86_64.apk",
-  "apkUrl": "https://github.com/KINGBEAKSUU/gv80-bev-replay/releases/download/v2.0.1/CommaBev-v2.0.1-arm64.apk",
-  "notes": "순정 비전 차선(leftLaneLine/rightLaneLine) + 콤마 비전 교차 대조 차로 위치 락 안정화, 순정 점선·실선·황색선 실제 반영, 도로 유형별 가드레일 방호벽·연석/인도 보행로 구분 렌더링"
+  "tagName": "v2.0.2",
+  "versionName": "2.0.2",
+  "versionCode": 49,
+  "arm64Url": "https://github.com/KINGBEAKSUU/gv80-bev-replay/releases/download/v2.0.2/CommaBev-v2.0.2-arm64.apk",
+  "x86_64Url": "https://github.com/KINGBEAKSUU/gv80-bev-replay/releases/download/v2.0.2/CommaBev-v2.0.2-x86_64.apk",
+  "apkUrl": "https://github.com/KINGBEAKSUU/gv80-bev-replay/releases/download/v2.0.2/CommaBev-v2.0.2-arm64.apk",
+  "notes": "앞차·사각지대 슬림 라이트 바 리디자인, 예상 주행 경로 글래스·V자 쉐브론 업그레이드 및 인게이지 ON/OFF 스윕 애니메이션, 제한속도·경고 알림음 재생 버그 수정, 데모 인게이지 모션 시연, OTA 저장소 빈값 자동 복구"
 }
