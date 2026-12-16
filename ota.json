@@ -1,9 +1,9 @@
 {
-  "tagName": "v1.9.8",
-  "versionName": "1.9.8",
-  "versionCode": 43,
-  "arm64Url": "https://raw.githubusercontent.com/KINGBEAKSUU/gv80-bev-replay/main/apk/CommaBev-v1.9.8-arm64.apk",
-  "x86_64Url": "https://raw.githubusercontent.com/KINGBEAKSUU/gv80-bev-replay/main/apk/CommaBev-v1.9.8-x86_64.apk",
-  "apkUrl": "https://raw.githubusercontent.com/KINGBEAKSUU/gv80-bev-replay/main/apk/CommaBev-v1.9.8-arm64.apk",
-  "notes": "목적지 검색 HTTP 204 에러 해결 + 무료 한국어 지명 검색(Nominatim)·무료 자동차 경로(OSRM) 자동 폴백 추가, 콤마 수신 상태 진단 및 JSON 포맷 호환 보강"
+  "tagName": "v1.9.9",
+  "versionName": "1.9.9",
+  "versionCode": 44,
+  "arm64Url": "https://raw.githubusercontent.com/KINGBEAKSUU/gv80-bev-replay/main/apk/CommaBev-v1.9.9-arm64.apk",
+  "x86_64Url": "https://raw.githubusercontent.com/KINGBEAKSUU/gv80-bev-replay/main/apk/CommaBev-v1.9.9-x86_64.apk",
+  "apkUrl": "https://raw.githubusercontent.com/KINGBEAKSUU/gv80-bev-replay/main/apk/CommaBev-v1.9.9-arm64.apk",
+  "notes": "주행 진단 로그 녹화(.jsonl, 5Hz + 이벤트) 및 드라이브·카톡 공유 / Download/CommaBev 저장 기능 추가 — 콤마 rlog와 1:1 시간 동기화 비교 지원"
 }
