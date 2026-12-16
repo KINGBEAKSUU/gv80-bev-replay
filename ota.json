@@ -1,9 +1,9 @@
 {
-  "tagName": "v2.0.0",
-  "versionName": "2.0.0",
-  "versionCode": 47,
-  "arm64Url": "https://raw.githubusercontent.com/KINGBEAKSUU/gv80-bev-replay/main/apk/CommaBev-v2.0.0-arm64.apk",
-  "x86_64Url": "https://raw.githubusercontent.com/KINGBEAKSUU/gv80-bev-replay/main/apk/CommaBev-v2.0.0-x86_64.apk",
-  "apkUrl": "https://raw.githubusercontent.com/KINGBEAKSUU/gv80-bev-replay/main/apk/CommaBev-v2.0.0-arm64.apk",
-  "notes": "브랜치 수정 없는 온디바이스 폰 AI 차종 인식(EfficientDet-Lite0 INT8) 탑재 — /ws/camera/road 키프레임 선별 + 적응형 저부하 딜레이(650ms/2.8s/4.5s)로 승용·SUV·포터·대형트럭·버스·오토바이·보행자 실시간 분류 및 설정 ON/OFF 지원"
+  "tagName": "v2.0.1",
+  "versionName": "2.0.1",
+  "versionCode": 48,
+  "arm64Url": "https://raw.githubusercontent.com/KINGBEAKSUU/gv80-bev-replay/main/apk/CommaBev-v2.0.1-arm64.apk",
+  "x86_64Url": "https://raw.githubusercontent.com/KINGBEAKSUU/gv80-bev-replay/main/apk/CommaBev-v2.0.1-x86_64.apk",
+  "apkUrl": "https://raw.githubusercontent.com/KINGBEAKSUU/gv80-bev-replay/main/apk/CommaBev-v2.0.1-arm64.apk",
+  "notes": "순정 비전 차선(leftLaneLine/rightLaneLine) + 콤마 비전 교차 대조 차로 위치 락 안정화, 순정 점선·실선·황색선 실제 반영, 도로 유형별 가드레일 방호벽·연석/인도 보행로 구분 렌더링"
 }
