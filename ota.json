@@ -1,9 +1,9 @@
 {
-  "tagName": "v1.9.5",
-  "versionName": "1.9.5",
-  "versionCode": 40,
-  "arm64Url": "https://raw.githubusercontent.com/KINGBEAKSUU/gv80-bev-replay/main/apk/CommaBev-v1.9.5-arm64.apk",
-  "x86_64Url": "https://raw.githubusercontent.com/KINGBEAKSUU/gv80-bev-replay/main/apk/CommaBev-v1.9.5-x86_64.apk",
-  "apkUrl": "https://raw.githubusercontent.com/KINGBEAKSUU/gv80-bev-replay/main/apk/CommaBev-v1.9.5-arm64.apk",
-  "notes": "내차 3D 모델 선택 서랍장 추가(제네시스 GV80 점등 4종 통합·기아 K8·쉐보레 트래버스·트레일블레이저 RS·트레일블레이저 실시간 교체) + 폰 로컬 3D 파일(GLB/GLTF/OBJ/STL) 직접 불러오기 및 자동 정렬 지원"
+  "tagName": "v1.9.6",
+  "versionName": "1.9.6",
+  "versionCode": 41,
+  "arm64Url": "https://raw.githubusercontent.com/KINGBEAKSUU/gv80-bev-replay/main/apk/CommaBev-v1.9.6-arm64.apk",
+  "x86_64Url": "https://raw.githubusercontent.com/KINGBEAKSUU/gv80-bev-replay/main/apk/CommaBev-v1.9.6-x86_64.apk",
+  "apkUrl": "https://raw.githubusercontent.com/KINGBEAKSUU/gv80-bev-replay/main/apk/CommaBev-v1.9.6-arm64.apk",
+  "notes": "우스꽝스러운 스페셜 내차 모델 '오리 붕붕카 🦆' 추가(노란 고무오리 + 빨간 범퍼카 섀시 + 크롬 트윈 머플러 + 실제 회전·조향 4륜 + 브레이크/깜빡이/후진등 점등 완비)"
 }
