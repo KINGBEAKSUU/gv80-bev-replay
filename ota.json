@@ -1,9 +1,9 @@
 {
-  "tagName": "v1.9.6",
-  "versionName": "1.9.6",
-  "versionCode": 41,
-  "arm64Url": "https://raw.githubusercontent.com/KINGBEAKSUU/gv80-bev-replay/main/apk/CommaBev-v1.9.6-arm64.apk",
-  "x86_64Url": "https://raw.githubusercontent.com/KINGBEAKSUU/gv80-bev-replay/main/apk/CommaBev-v1.9.6-x86_64.apk",
-  "apkUrl": "https://raw.githubusercontent.com/KINGBEAKSUU/gv80-bev-replay/main/apk/CommaBev-v1.9.6-arm64.apk",
-  "notes": "우스꽝스러운 스페셜 내차 모델 '오리 붕붕카 🦆' 추가(노란 고무오리 + 빨간 범퍼카 섀시 + 크롬 트윈 머플러 + 실제 회전·조향 4륜 + 브레이크/깜빡이/후진등 점등 완비)"
+  "tagName": "v1.9.7",
+  "versionName": "1.9.7",
+  "versionCode": 42,
+  "arm64Url": "https://raw.githubusercontent.com/KINGBEAKSUU/gv80-bev-replay/main/apk/CommaBev-v1.9.7-arm64.apk",
+  "x86_64Url": "https://raw.githubusercontent.com/KINGBEAKSUU/gv80-bev-replay/main/apk/CommaBev-v1.9.7-x86_64.apk",
+  "apkUrl": "https://raw.githubusercontent.com/KINGBEAKSUU/gv80-bev-replay/main/apk/CommaBev-v1.9.7-arm64.apk",
+  "notes": "현재 속도 표시 싱크 선택 추가(콤마 차량 계기판 싱크 vs 내비앱 GPS 속도 싱크) + 콤마 vEgoCluster m/s↔km/h 단위 자동 보정으로 속도 오차 해결"
 }
