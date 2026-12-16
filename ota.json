@@ -1,9 +1,9 @@
 {
-  "tagName": "v2.0.2",
-  "versionName": "2.0.2",
-  "versionCode": 49,
-  "arm64Url": "https://github.com/KINGBEAKSUU/gv80-bev-replay/releases/download/v2.0.2/CommaBev-v2.0.2-arm64.apk",
-  "x86_64Url": "https://github.com/KINGBEAKSUU/gv80-bev-replay/releases/download/v2.0.2/CommaBev-v2.0.2-x86_64.apk",
-  "apkUrl": "https://github.com/KINGBEAKSUU/gv80-bev-replay/releases/download/v2.0.2/CommaBev-v2.0.2-arm64.apk",
-  "notes": "앞차·사각지대 슬림 라이트 바 리디자인, 예상 주행 경로 글래스·V자 쉐브론 업그레이드 및 인게이지 ON/OFF 스윕 애니메이션, 제한속도·경고 알림음 재생 버그 수정, 데모 인게이지 모션 시연, OTA 저장소 빈값 자동 복구"
+  "tagName": "v2.0.3",
+  "versionName": "2.0.3",
+  "versionCode": 50,
+  "arm64Url": "https://github.com/KINGBEAKSUU/gv80-bev-replay/releases/download/v2.0.3/CommaBev-v2.0.3-arm64.apk",
+  "x86_64Url": "",
+  "apkUrl": "https://github.com/KINGBEAKSUU/gv80-bev-replay/releases/download/v2.0.3/CommaBev-v2.0.3-arm64.apk",
+  "notes": "내 차 헤드라이트 정면 일직선 정렬 및 주간/야간 자동연동, 예상 주행 경로 일정 폭·바깥 진한 라인 제거 미니멀 리디자인, 사각지대 경고 주황색 통일"
 }
