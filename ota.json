@@ -1,9 +1,9 @@
 {
-  "tagName": "v1.9.4",
-  "versionName": "1.9.4",
-  "versionCode": 39,
-  "arm64Url": "https://raw.githubusercontent.com/KINGBEAKSUU/gv80-bev-replay/main/apk/CommaBev-v1.9.4-arm64.apk",
-  "x86_64Url": "https://raw.githubusercontent.com/KINGBEAKSUU/gv80-bev-replay/main/apk/CommaBev-v1.9.4-x86_64.apk",
-  "apkUrl": "https://raw.githubusercontent.com/KINGBEAKSUU/gv80-bev-replay/main/apk/CommaBev-v1.9.4-arm64.apk",
-  "notes": "24-bit 깊이 버퍼(EGL_DEPTH_SIZE 24) 우선 적용 및 카메라 near/far 최적화로 자차 창문·크롬 몰딩·휠 림 톱니 깨짐(Z-fighting) 완전 제거"
+  "tagName": "v1.9.5",
+  "versionName": "1.9.5",
+  "versionCode": 40,
+  "arm64Url": "https://raw.githubusercontent.com/KINGBEAKSUU/gv80-bev-replay/main/apk/CommaBev-v1.9.5-arm64.apk",
+  "x86_64Url": "https://raw.githubusercontent.com/KINGBEAKSUU/gv80-bev-replay/main/apk/CommaBev-v1.9.5-x86_64.apk",
+  "apkUrl": "https://raw.githubusercontent.com/KINGBEAKSUU/gv80-bev-replay/main/apk/CommaBev-v1.9.5-arm64.apk",
+  "notes": "내차 3D 모델 선택 서랍장 추가(제네시스 GV80 점등 4종 통합·기아 K8·쉐보레 트래버스·트레일블레이저 RS·트레일블레이저 실시간 교체) + 폰 로컬 3D 파일(GLB/GLTF/OBJ/STL) 직접 불러오기 및 자동 정렬 지원"
 }
