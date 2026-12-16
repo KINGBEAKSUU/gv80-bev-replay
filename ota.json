@@ -1,9 +1,9 @@
 {
-  "tagName": "v1.9.10",
-  "versionName": "1.9.10",
-  "versionCode": 45,
-  "arm64Url": "https://raw.githubusercontent.com/KINGBEAKSUU/gv80-bev-replay/main/apk/CommaBev-v1.9.10-arm64.apk",
-  "x86_64Url": "https://raw.githubusercontent.com/KINGBEAKSUU/gv80-bev-replay/main/apk/CommaBev-v1.9.10-x86_64.apk",
-  "apkUrl": "https://raw.githubusercontent.com/KINGBEAKSUU/gv80-bev-replay/main/apk/CommaBev-v1.9.10-arm64.apk",
-  "notes": "콤마 rlog·compact_state.py 1:1 대조 수정: 오토파일럿 초록불 깜빡임 완전 제거(selfdriveState.enabled 단독 사용), 콤마 내장 GNSS(gpsLocationExternal) 구독+폰 GPS 보강으로 미니맵 좌표 0,0 해결, 터널 GPS 끊김 시 콤마 속도 자동 폴백, 당근내비 남은거리/시간 및 순정내비 제한속도 연동 복구"
+  "tagName": "v1.9.11",
+  "versionName": "1.9.11",
+  "versionCode": 46,
+  "arm64Url": "https://raw.githubusercontent.com/KINGBEAKSUU/gv80-bev-replay/main/apk/CommaBev-v1.9.11-arm64.apk",
+  "x86_64Url": "https://raw.githubusercontent.com/KINGBEAKSUU/gv80-bev-replay/main/apk/CommaBev-v1.9.11-x86_64.apk",
+  "apkUrl": "https://raw.githubusercontent.com/KINGBEAKSUU/gv80-bev-replay/main/apk/CommaBev-v1.9.11-arm64.apk",
+  "notes": "객체 퓨전 전면 개편(radarState 전체 9종 + modelV2.leadsV3 비전 객체 즉시 반영, 정지차량 유지, 2차로 ±8.2m 확장, 최대 14대) + 차로변경 예상경로 딜레이 제거(lateralPlan.position 우선 적용 및 2중 스무딩 지연 대폭 단축)"
 }
