@@ -2,8 +2,8 @@
   "tagName": "v2.0.1",
   "versionName": "2.0.1",
   "versionCode": 48,
-  "arm64Url": "https://raw.githubusercontent.com/KINGBEAKSUU/gv80-bev-replay/main/apk/CommaBev-v2.0.1-arm64.apk",
-  "x86_64Url": "https://raw.githubusercontent.com/KINGBEAKSUU/gv80-bev-replay/main/apk/CommaBev-v2.0.1-x86_64.apk",
-  "apkUrl": "https://raw.githubusercontent.com/KINGBEAKSUU/gv80-bev-replay/main/apk/CommaBev-v2.0.1-arm64.apk",
+  "arm64Url": "https://github.com/KINGBEAKSUU/gv80-bev-replay/releases/download/v2.0.1/CommaBev-v2.0.1-arm64.apk",
+  "x86_64Url": "https://github.com/KINGBEAKSUU/gv80-bev-replay/releases/download/v2.0.1/CommaBev-v2.0.1-x86_64.apk",
+  "apkUrl": "https://github.com/KINGBEAKSUU/gv80-bev-replay/releases/download/v2.0.1/CommaBev-v2.0.1-arm64.apk",
   "notes": "순정 비전 차선(leftLaneLine/rightLaneLine) + 콤마 비전 교차 대조 차로 위치 락 안정화, 순정 점선·실선·황색선 실제 반영, 도로 유형별 가드레일 방호벽·연석/인도 보행로 구분 렌더링"
 }
