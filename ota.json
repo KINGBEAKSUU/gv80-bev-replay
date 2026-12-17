@@ -1,9 +1,9 @@
 {
-  "tagName": "v2.0.10",
-  "versionName": "2.0.10",
-  "versionCode": 57,
-  "arm64Url": "https://github.com/KINGBEAKSUU/gv80-bev-replay/releases/download/v2.0.10/CommaBev-v2.0.10-arm64.apk",
+  "tagName": "v2.0.11",
+  "versionName": "2.0.11",
+  "versionCode": 58,
+  "arm64Url": "https://github.com/KINGBEAKSUU/gv80-bev-replay/releases/download/v2.0.11/CommaBev-v2.0.11-arm64.apk",
   "x86_64Url": "",
-  "apkUrl": "https://github.com/KINGBEAKSUU/gv80-bev-replay/releases/download/v2.0.10/CommaBev-v2.0.10-arm64.apk",
-  "notes": "아스라다 모드 0→400km/h 32초 풀 서킷 개편 (S자 급커브·드리프트 슬립·카운터스티어 휠스핀·타이어 흰 연기·검은 스키드마크·34대 무충돌 칼치기 + 버드뷰 전체 화면 속도감 & 고속 카메라 진동)"
+  "apkUrl": "https://github.com/KINGBEAKSUU/gv80-bev-replay/releases/download/v2.0.11/CommaBev-v2.0.11-arm64.apk",
+  "notes": "아스라다 전용 6륜 정밀 분리·회전 + 6중 레이어 사이버포뮬러 DSP 사운드(금색 설정 토글, 실주행 0~160 / 데모 0~400 연동) + 부스터 노면 반사광 자연스럽게 개선 + 차체 바람 제거(화면 외곽 속도감만 깔끔 유지)"
 }
