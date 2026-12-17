@@ -1,9 +1,9 @@
 {
-  "tagName": "v2.0.3",
-  "versionName": "2.0.3",
-  "versionCode": 50,
-  "arm64Url": "https://github.com/KINGBEAKSUU/gv80-bev-replay/releases/download/v2.0.3/CommaBev-v2.0.3-arm64.apk",
+  "tagName": "v2.0.4",
+  "versionName": "2.0.4",
+  "versionCode": 51,
+  "arm64Url": "https://github.com/KINGBEAKSUU/gv80-bev-replay/releases/download/v2.0.4/CommaBev-v2.0.4-arm64.apk",
   "x86_64Url": "",
-  "apkUrl": "https://github.com/KINGBEAKSUU/gv80-bev-replay/releases/download/v2.0.3/CommaBev-v2.0.3-arm64.apk",
-  "notes": "내 차 헤드라이트 정면 일직선 정렬 및 주간/야간 자동연동, 예상 주행 경로 일정 폭·바깥 진한 라인 제거 미니멀 리디자인, 사각지대 경고 주황색 통일"
+  "apkUrl": "https://github.com/KINGBEAKSUU/gv80-bev-replay/releases/download/v2.0.4/CommaBev-v2.0.4-arm64.apk",
+  "notes": "YOLOv8n 640x640 폰 AI 차종 인식 업그레이드 및 카메라 H.264 버스트 디코더 수정, 센서 핑퐁 차단·부드러운 차량 추적(진동 제거), 도로 벽 바깥 차량 차단, route= 디버그 문구 제거, 조건부 앞차 경로 정지, 사각지대·깜빡이 노면 슬림 엣지 글로우"
 }
