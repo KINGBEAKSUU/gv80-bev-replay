@@ -1,9 +1,9 @@
 {
-  "tagName": "v2.0.12",
-  "versionName": "2.0.12",
-  "versionCode": 59,
-  "arm64Url": "https://github.com/KINGBEAKSUU/gv80-bev-replay/releases/download/v2.0.12/CommaBev-v2.0.12-arm64.apk",
+  "tagName": "v2.0.13",
+  "versionName": "2.0.13",
+  "versionCode": 60,
+  "arm64Url": "https://github.com/KINGBEAKSUU/gv80-bev-replay/releases/download/v2.0.13/CommaBev-v2.0.13-arm64.apk",
   "x86_64Url": "",
-  "apkUrl": "https://github.com/KINGBEAKSUU/gv80-bev-replay/releases/download/v2.0.12/CommaBev-v2.0.12-arm64.apk",
-  "notes": "아스라다 사운드 전면 개편: 청소기 노이즈/휘슬 제거 -> 웅장한 F1 V10 포뮬러 실린더 폭발음 + 저역 배기 공명 + 시퀀셜 기어 변속 컷/팝 + 레브매칭 다운시프트"
+  "apkUrl": "https://github.com/KINGBEAKSUU/gv80-bev-replay/releases/download/v2.0.13/CommaBev-v2.0.13-arm64.apk",
+  "notes": "아스라다 사운드 v2.0.11 사이버포뮬러 베이스 복원 + 드리프트·스키드마크 타이어 갈리는 스퀼음('끼이이이익!') 대폭 강화"
 }
