@@ -1,9 +1,9 @@
 {
-  "tagName": "v2.0.9",
-  "versionName": "2.0.9",
-  "versionCode": 56,
-  "arm64Url": "https://github.com/KINGBEAKSUU/gv80-bev-replay/releases/download/v2.0.9/CommaBev-v2.0.9-arm64.apk",
+  "tagName": "v2.0.10",
+  "versionName": "2.0.10",
+  "versionCode": 57,
+  "arm64Url": "https://github.com/KINGBEAKSUU/gv80-bev-replay/releases/download/v2.0.10/CommaBev-v2.0.10-arm64.apk",
   "x86_64Url": "",
-  "apkUrl": "https://github.com/KINGBEAKSUU/gv80-bev-replay/releases/download/v2.0.9/CommaBev-v2.0.9-arm64.apk",
-  "notes": "아스라다 모델 선택 시 데모에 숨은 금색 반짝임 버튼 '아스라다 모드' 추가 (0→200km/h 풀가속 + 다차량 칼치기 슬라럼 주행)"
+  "apkUrl": "https://github.com/KINGBEAKSUU/gv80-bev-replay/releases/download/v2.0.10/CommaBev-v2.0.10-arm64.apk",
+  "notes": "아스라다 모드 0→400km/h 32초 풀 서킷 개편 (S자 급커브·드리프트 슬립·카운터스티어 휠스핀·타이어 흰 연기·검은 스키드마크·34대 무충돌 칼치기 + 버드뷰 전체 화면 속도감 & 고속 카메라 진동)"
 }
