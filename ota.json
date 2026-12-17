@@ -1,9 +1,9 @@
 {
-  "tagName": "v2.0.8",
-  "versionName": "2.0.8",
-  "versionCode": 55,
-  "arm64Url": "https://github.com/KINGBEAKSUU/gv80-bev-replay/releases/download/v2.0.8/CommaBev-v2.0.8-arm64.apk",
+  "tagName": "v2.0.9",
+  "versionName": "2.0.9",
+  "versionCode": 56,
+  "arm64Url": "https://github.com/KINGBEAKSUU/gv80-bev-replay/releases/download/v2.0.9/CommaBev-v2.0.9-arm64.apk",
   "x86_64Url": "",
-  "apkUrl": "https://github.com/KINGBEAKSUU/gv80-bev-replay/releases/download/v2.0.8/CommaBev-v2.0.8-arm64.apk",
-  "notes": "아스라다 전용 속도 연동 3D 바람 가르기(Aero Wind Streaks) + 리어 윙 끝단 와류(Wingtip Vortex) 속도감 연출 추가"
+  "apkUrl": "https://github.com/KINGBEAKSUU/gv80-bev-replay/releases/download/v2.0.9/CommaBev-v2.0.9-arm64.apk",
+  "notes": "아스라다 모델 선택 시 데모에 숨은 금색 반짝임 버튼 '아스라다 모드' 추가 (0→200km/h 풀가속 + 다차량 칼치기 슬라럼 주행)"
 }
