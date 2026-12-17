@@ -1,9 +1,9 @@
 {
-  "tagName": "v2.0.7",
-  "versionName": "2.0.7",
-  "versionCode": 54,
-  "arm64Url": "https://github.com/KINGBEAKSUU/gv80-bev-replay/releases/download/v2.0.7/CommaBev-v2.0.7-arm64.apk",
+  "tagName": "v2.0.8",
+  "versionName": "2.0.8",
+  "versionCode": 55,
+  "arm64Url": "https://github.com/KINGBEAKSUU/gv80-bev-replay/releases/download/v2.0.8/CommaBev-v2.0.8-arm64.apk",
   "x86_64Url": "",
-  "apkUrl": "https://github.com/KINGBEAKSUU/gv80-bev-replay/releases/download/v2.0.7/CommaBev-v2.0.7-arm64.apk",
-  "notes": "아스라다 3D 모델 추가 + 인게이지 트윈 제트엔진 애프터버너 불꽃(쇼크 다이아몬드·플라즈마 일렁임·노면 반사·스포티 FOV/카메라 연출), 내 차 모든 모델 4바퀴 진행방향 회전·조향, 네이버·SK TMAP 3D 내비 시점 고퀄 업그레이드"
+  "apkUrl": "https://github.com/KINGBEAKSUU/gv80-bev-replay/releases/download/v2.0.8/CommaBev-v2.0.8-arm64.apk",
+  "notes": "아스라다 전용 속도 연동 3D 바람 가르기(Aero Wind Streaks) + 리어 윙 끝단 와류(Wingtip Vortex) 속도감 연출 추가"
 }
