@@ -1,9 +1,9 @@
 {
-  "tagName": "v2.0.14",
-  "versionName": "2.0.14",
-  "versionCode": 61,
-  "arm64Url": "https://github.com/KINGBEAKSUU/gv80-bev-replay/releases/download/v2.0.14/CommaBev-v2.0.14-arm64.apk",
+  "tagName": "v2.0.15",
+  "versionName": "2.0.15",
+  "versionCode": 62,
+  "arm64Url": "https://github.com/KINGBEAKSUU/gv80-bev-replay/releases/download/v2.0.15/CommaBev-v2.0.15-arm64.apk",
   "x86_64Url": "",
-  "apkUrl": "https://github.com/KINGBEAKSUU/gv80-bev-replay/releases/download/v2.0.14/CommaBev-v2.0.14-arm64.apk",
-  "notes": "아스라다 사운드 실제 녹음 WAV 5종(레이싱 엔진·부스터 점화·제트 스러스터·타이어 드리프트 스퀼·고속 풍절음) 내장 및 실시간 피치·볼륨 믹싱 엔진 업그레이드"
+  "apkUrl": "https://github.com/KINGBEAKSUU/gv80-bev-replay/releases/download/v2.0.15/CommaBev-v2.0.15-arm64.apk",
+  "notes": "아스라다 모드 66대 차량 스릴 칼치기 + 급커브 헤어핀 3곳 전용 드리프트 + 급칼치기 짧은 타이어음 + 타이어 스퀼 부드럽게 튜닝 + 실차 콤마 미션 기어(gearStep/8단) 연동"
 }
