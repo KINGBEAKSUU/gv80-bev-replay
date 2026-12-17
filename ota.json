@@ -1,9 +1,9 @@
 {
-  "tagName": "v2.0.11",
-  "versionName": "2.0.11",
-  "versionCode": 58,
-  "arm64Url": "https://github.com/KINGBEAKSUU/gv80-bev-replay/releases/download/v2.0.11/CommaBev-v2.0.11-arm64.apk",
+  "tagName": "v2.0.12",
+  "versionName": "2.0.12",
+  "versionCode": 59,
+  "arm64Url": "https://github.com/KINGBEAKSUU/gv80-bev-replay/releases/download/v2.0.12/CommaBev-v2.0.12-arm64.apk",
   "x86_64Url": "",
-  "apkUrl": "https://github.com/KINGBEAKSUU/gv80-bev-replay/releases/download/v2.0.11/CommaBev-v2.0.11-arm64.apk",
-  "notes": "아스라다 전용 6륜 정밀 분리·회전 + 6중 레이어 사이버포뮬러 DSP 사운드(금색 설정 토글, 실주행 0~160 / 데모 0~400 연동) + 부스터 노면 반사광 자연스럽게 개선 + 차체 바람 제거(화면 외곽 속도감만 깔끔 유지)"
+  "apkUrl": "https://github.com/KINGBEAKSUU/gv80-bev-replay/releases/download/v2.0.12/CommaBev-v2.0.12-arm64.apk",
+  "notes": "아스라다 사운드 전면 개편: 청소기 노이즈/휘슬 제거 -> 웅장한 F1 V10 포뮬러 실린더 폭발음 + 저역 배기 공명 + 시퀀셜 기어 변속 컷/팝 + 레브매칭 다운시프트"
 }
