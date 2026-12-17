@@ -1,9 +1,9 @@
 {
-  "tagName": "v2.0.6",
-  "versionName": "2.0.6",
-  "versionCode": 53,
-  "arm64Url": "https://github.com/KINGBEAKSUU/gv80-bev-replay/releases/download/v2.0.6/CommaBev-v2.0.6-arm64.apk",
+  "tagName": "v2.0.7",
+  "versionName": "2.0.7",
+  "versionCode": 54,
+  "arm64Url": "https://github.com/KINGBEAKSUU/gv80-bev-replay/releases/download/v2.0.7/CommaBev-v2.0.7-arm64.apk",
   "x86_64Url": "",
-  "apkUrl": "https://github.com/KINGBEAKSUU/gv80-bev-replay/releases/download/v2.0.6/CommaBev-v2.0.6-arm64.apk",
-  "notes": "원격 앱 안내문 팝업(notice.json, 다시는 보지 않기 지원) 및 rlog/rlog.zst/rlog.bz2/.jsonl 실차 로그 가상주행 리플레이(재생·일시정지·0.5x~4x 배속·타임라인 시크바) 추가"
+  "apkUrl": "https://github.com/KINGBEAKSUU/gv80-bev-replay/releases/download/v2.0.7/CommaBev-v2.0.7-arm64.apk",
+  "notes": "아스라다 3D 모델 추가 + 인게이지 트윈 제트엔진 애프터버너 불꽃(쇼크 다이아몬드·플라즈마 일렁임·노면 반사·스포티 FOV/카메라 연출), 내 차 모든 모델 4바퀴 진행방향 회전·조향, 네이버·SK TMAP 3D 내비 시점 고퀄 업그레이드"
 }
