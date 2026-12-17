@@ -1,9 +1,9 @@
 {
-  "tagName": "v2.0.5",
-  "versionName": "2.0.5",
-  "versionCode": 52,
-  "arm64Url": "https://github.com/KINGBEAKSUU/gv80-bev-replay/releases/download/v2.0.5/CommaBev-v2.0.5-arm64.apk",
+  "tagName": "v2.0.6",
+  "versionName": "2.0.6",
+  "versionCode": 53,
+  "arm64Url": "https://github.com/KINGBEAKSUU/gv80-bev-replay/releases/download/v2.0.6/CommaBev-v2.0.6-arm64.apk",
   "x86_64Url": "",
-  "apkUrl": "https://github.com/KINGBEAKSUU/gv80-bev-replay/releases/download/v2.0.5/CommaBev-v2.0.5-arm64.apk",
-  "notes": "내 차 헤드라이트 커브 추종 대칭 정렬 및 주변 모든 차량 주·야간 자동 헤드라이트 적용"
+  "apkUrl": "https://github.com/KINGBEAKSUU/gv80-bev-replay/releases/download/v2.0.6/CommaBev-v2.0.6-arm64.apk",
+  "notes": "원격 앱 안내문 팝업(notice.json, 다시는 보지 않기 지원) 및 rlog/rlog.zst/rlog.bz2/.jsonl 실차 로그 가상주행 리플레이(재생·일시정지·0.5x~4x 배속·타임라인 시크바) 추가"
 }
