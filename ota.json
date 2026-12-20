@@ -1,9 +1,9 @@
 {
-  "tagName": "v2.0.16",
-  "versionName": "2.0.16",
-  "versionCode": 63,
-  "arm64Url": "https://github.com/KINGBEAKSUU/gv80-bev-replay/releases/download/v2.0.16/CommaBev-v2.0.16-arm64.apk",
+  "tagName": "v2.0.17",
+  "versionName": "2.0.17",
+  "versionCode": 64,
+  "arm64Url": "https://github.com/KINGBEAKSUU/gv80-bev-replay/releases/download/v2.0.17/CommaBev-v2.0.17-arm64.apk",
   "x86_64Url": "",
-  "apkUrl": "https://github.com/KINGBEAKSUU/gv80-bev-replay/releases/download/v2.0.16/CommaBev-v2.0.16-arm64.apk",
-  "notes": "폰 AI(YOLOv8n) 완전 제거(앱 15MB+ 경량화·발열 제로) + ss1.0 브랜치 순정 레이더 실측 차종/앞차 브레이크등 직접 연동(/ws/bev_objects, 타 브랜치 자동 호환) + CVS1 실차 미션 기어(gearStep) 직결"
+  "apkUrl": "https://github.com/KINGBEAKSUU/gv80-bev-replay/releases/download/v2.0.17/CommaBev-v2.0.17-arm64.apk",
+  "notes": "ssikssik-pilot 원본 수정 없이 차량 표시 정확도 대폭 개선: radarTrackId 정상 연결·병합 반경 최적화(최대 16대) + 도로 경계 과잉 숨김(0.15m→1.35m) 해결"
 }
